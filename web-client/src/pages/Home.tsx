@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { emailAPI, encodeFile, type Attachment } from '../services/api';
+import AskInbox from './AskInbox';
 import { Paperclip, Download } from 'lucide-react';
 import { Send, ArrowLeft, Plus, Settings, LogOut, Check, CheckCheck, MessageCircle, Maximize2, Minimize2, Menu, Sparkles, X, User, Trash2, Search, HelpCircle, Info, Forward, Edit2, Copy } from 'lucide-react';
 
@@ -194,7 +195,7 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (showAboutModal) {
         setShowAboutModal(false);
       } else if (showHelpModal) {
@@ -634,29 +635,13 @@ const Home: React.FC = () => {
           </div>
         )}
 
-        {/* Search Bar */}
-        <div className="inbox-search">
-          <div>
-            <Search size={16} color="var(--text-tertiary)" />
-            <input 
-              type="text" 
-              ref={searchInput} placeholder="Search conversations" aria-label="Search conversations"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', outline: 'none', fontSize: '0.9rem' }}
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
-                <X size={14} color="var(--text-tertiary)" />
-              </button>
-            )}
-          </div>
-        </div>
+        <AskInbox key={user?.id} contactQuery={searchQuery} onContactQuery={setSearchQuery}
+          searchInput={searchInput} activeChat={Boolean(activeThread)} />
         
         <div className="thread-list-scroll">
           {filteredThreads.length === 0 ? (
             <div className="empty-room" style={{ height: '100%', padding: '20px', textAlign: 'center' }}>
-              <p>{searchQuery ? 'No chats found.' : 'No conversations yet. Choose Compose to write your first email.'}</p>
+              <p>{searchQuery ? 'No matching contact. Press Enter to search your emails.' : 'No conversations yet. Choose Compose to write your first email.'}</p>
             </div>
           ) : (
             filteredThreads.map((thread) => (
@@ -1034,14 +1019,17 @@ const Home: React.FC = () => {
                   <Maximize2 size={20} color="var(--text-tertiary)" />
                 </button>
                 
-                <input
-                  type="text"
+                <textarea
+                  rows={Math.min(4, newMessageText.split('\n').length)}
                   className="chat-input"
                   placeholder="Message"
+                  aria-label="Message" title="Enter to send · Shift+Enter for a new line"
                   value={newMessageText}
                   onChange={(e) => updateDraft('body', e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSendMessage();
+                    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+                    e.preventDefault();
+                    if (canSend && !e.repeat) void handleSendMessage();
                   }}
                 />
                 <button 

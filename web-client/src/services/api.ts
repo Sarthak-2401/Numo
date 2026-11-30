@@ -50,6 +50,29 @@ export const authAPI = {
 };
 
 // Emails
+export interface InboxSource {
+  id: string;
+  conversationId: string | null;
+  sender: string;
+  senderEmail: string;
+  subject: string;
+  excerpt: string;
+  date: string;
+}
+export interface InboxResult {
+  filters: { terms: string[]; sender: string | null; start: string | null; end: string | null };
+  sources: InboxSource[];
+  answer: {
+    status: 'answered' | 'insufficient' | 'unavailable';
+    text?: string;
+    calculation?: { label: string; equation: string; inputs: { sourceId: string | null; quote: string }[] };
+    claims: { text: string; quote: string; sourceId: string }[];
+  } | null;
+}
+export interface YanaTurn { question: string; reply: string; sourceIds: string[] }
+export const queryInbox = (query: string, mode: 'ask' | 'search', signal: AbortSignal, history: YanaTurn[] = []) =>
+  api.post<InboxResult>('/inbox/query', { query, mode, history, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { signal });
+
 export interface Attachment {
   id: string;
   filename: string;

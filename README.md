@@ -51,6 +51,25 @@ If SMS is unavailable, enter your registered phone number and choose **Sign in w
 
 For real email delivery, set `EXTERNAL_SMTP_USER` to your Gmail address and `EXTERNAL_SMTP_PASS` to its Google app password in the root `.env`. Leave `RECOVERY_TEST_SMTP_HOST` empty. Set `APP_PUBLIC_URL` to the Numo **web address** recipients can open, such as `http://localhost:3000` on the same PC or your public HTTPS web address. Apply the settings with `docker compose up --build -d`.
 
+## Yana, the local AI assistant
+
+Select **Ask Yana** in the inbox. Ask “What amounts and due dates are on my travel invoices?” and open a supporting quote to read the original message. Follow up with “Add those amounts.” Yana can also work with text you paste, answer general questions and evaluate arithmetic expressions such as `(120 + 80) / 4`. For calculated answers, the chat shows the equation and any supporting quotes. **Enter** sends a message and **Shift+Enter** adds a line in both Yana and mail conversations.
+
+Choose **Search mail** for a list of matches, or press Enter in the inbox search box. Results group messages into conversations, highlight search terms and link to the original emails.
+
+Search uses PostgreSQL full-text ranking over subjects and message text, sender filters, and calendar ranges in the browser’s time zone. “Last week” means the previous Monday through Sunday. Both sent and received messages are eligible. Spam, trash and drafts are excluded. Attachment contents are outside the search scope.
+
+For generated answers, run this from the project folder with Docker Desktop running:
+
+```powershell
+docker compose --profile inbox-ai up --build -d
+docker compose logs -f ollama-pull
+```
+
+The first run downloads Ollama and the model, which stays in a Docker volume. If you use the Mailpit testing inbox, include `--profile mail-testing` in the startup command. Yana uses the current question and up to three recent turns to decide when to search your mailbox. For mailbox questions, it reads up to six matching email excerpts and links answers to supporting quotes. Totals cover the values shown in the answer. The backend verifies quoted inputs for calculations and evaluates the arithmetic. Mail search and plain arithmetic expressions also work while Ollama is offline.
+
+The default model is `qwen2.5:3b`. To use another installed or downloadable local Ollama model, set `OLLAMA_MODEL` in the root `.env` and rerun the command. For a backend running outside Docker, start Ollama on your PC, run `ollama pull qwen2.5:3b`, and use the default local address `http://127.0.0.1:11434`. For a Docker backend using Ollama on the host instead, set `OLLAMA_BASE_URL=http://host.docker.internal:11434` and make sure the host Ollama service is reachable from Docker.
+
 ## Mail delivery
 
 Use the paperclip in a conversation or in the expanded composer to send up to five files totaling 3 MiB per message. A message can contain just files. Click a filename in a message to download it. Numo stores file contents with the mailbox in PostgreSQL and includes the files when delivering to external addresses.

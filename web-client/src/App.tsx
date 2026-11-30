@@ -52,7 +52,8 @@ const App: React.FC = () => {
           <Route path="/recover" element={<RecoveryLink />} />
           <Route path="/login" element={<PublicRoute><Auth /></PublicRoute>} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          {/* Both / and /ask use the same mailbox so opening the assistant preserves the active chat. */}
+          <Route path="/ask?" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

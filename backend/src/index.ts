@@ -12,6 +12,7 @@ import authRoutes from './routes/auth';
 import recoveryRoutes from './routes/recovery';
 import { ensureRecoverySchema } from './db/recovery';
 import emailRoutes from './routes/emails';
+import inboxRoutes from './routes/inbox';
 import settingsRoutes from './routes/settings';
 import contactsRoutes from './routes/contacts';
 
@@ -47,6 +48,7 @@ app.use('/api/auth', (_req, res, next) => { res.set('Cache-Control', 'no-store')
 app.use('/api/auth', authRoutes);
 app.use('/api/auth', recoveryRoutes);
 app.use('/api/emails', emailRoutes);
+app.use('/api/inbox', inboxRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/contacts', contactsRoutes);
 
