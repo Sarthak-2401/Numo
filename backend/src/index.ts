@@ -13,6 +13,7 @@ import recoveryRoutes from './routes/recovery';
 import { ensureRecoverySchema } from './db/recovery';
 import emailRoutes from './routes/emails';
 import inboxRoutes from './routes/inbox';
+import { startMailWorker } from './services/scheduledMail';
 import settingsRoutes from './routes/settings';
 import contactsRoutes from './routes/contacts';
 
@@ -67,6 +68,7 @@ app.use((err: Error, req: express.Request, res: express.Response, next: express.
 // Bind to 0.0.0.0 so the server is reachable from other devices on the
 // same network (fixes MacBook / mobile same-WiFi issue)
 if (!process.env.VERCEL) {
+  startMailWorker();
   app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`
     ╔══════════════════════════════════════════╗

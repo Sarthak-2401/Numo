@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { emailAPI, encodeFile, type Attachment } from '../services/api';
+import { emailAPI, encodeFile, newMessageId, type Attachment } from '../services/api';
 import AskInbox from './AskInbox';
 import { Paperclip, Download } from 'lucide-react';
 import { Send, ArrowLeft, Plus, Settings, LogOut, Check, CheckCheck, MessageCircle, Maximize2, Minimize2, Menu, Sparkles, X, User, Trash2, Search, HelpCircle, Info, Forward, Edit2, Copy } from 'lucide-react';
@@ -16,6 +16,7 @@ interface Email {
   subject: string;
   body: string;
   is_read: boolean;
+  is_urgent?: boolean;
   created_at: string;
   recipients?: { recipient_email: string; recipient_type?: string; is_read?: boolean }[];
   cc?: { recipient_email: string }[];
@@ -74,14 +75,6 @@ const QUICK_REPLIES = [
   "Can we call?"
 ];
 
-function newMessageId(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 15) | 64;
-  bytes[8] = (bytes[8] & 63) | 128;
-  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-}
 
 const Home: React.FC = () => {
   const { user, logout } = useAuth();
@@ -314,14 +307,19 @@ const Home: React.FC = () => {
     }
   };
 
-  const handleSendMessage = async () => {
+  const composedBody = () => {
     let messageText = newMessageText.trim();
     if (forwardMessageData) {
       const fwText = `\n\n---------- Forwarded message ---------\nFrom: ${forwardMessageData.sender_name || forwardMessageData.sender_email}\nDate: ${new Date(forwardMessageData.created_at).toLocaleString()}\nSubject: ${forwardMessageData.subject || 'No Subject'}\n\n${forwardMessageData.body}`;
       messageText = messageText ? `${messageText}${fwText}` : fwText.trim();
     }
 
+    return messageText;
+  };
+
+  const handleSendMessage = async () => {
     if (!canSend || !activeThread || sendingFiles.current.has(activeThread.contactEmail)) return;
+    const messageText = composedBody();
     
     const toList = [activeThread.contactEmail];
     const ccList = composeCc ? composeCc.split(',').map((e) => e.trim()).filter(Boolean) : [];
@@ -636,7 +634,9 @@ const Home: React.FC = () => {
         )}
 
         <AskInbox key={user?.id} contactQuery={searchQuery} onContactQuery={setSearchQuery}
-          searchInput={searchInput} activeChat={Boolean(activeThread)} />
+          searchInput={searchInput} activeAddress={activeThread?.contactEmail} customNames={customNames}
+          focusedId={selectedMessages.size === 1 ? [...selectedMessages][0] : undefined}
+          currentMail={{to:activeThread?.contactEmail, cc:composeCc, bcc:composeBcc, subject:composeSubject, body:composedBody(), files:picked, forwarded:forwardedFiles}} />
         
         <div className="thread-list-scroll">
           {filteredThreads.length === 0 ? (
@@ -893,6 +893,9 @@ const Home: React.FC = () => {
                       <div style={{ whiteSpace: 'pre-wrap' }}>{msg.body}</div>
                       {msg.attachments?.map(file => <AttachmentLink key={file.id} emailId={msg.id} file={file} />)}
                       <div className={`msg-time ${isMine ? 'sent-time' : ''}`}>
+                        {!isMine && <button type="button" className="urgent-flag" aria-pressed={Boolean(msg.is_urgent)}
+                          onClick={async e=>{e.stopPropagation();try {await emailAPI.markUrgent(msg.id,!msg.is_urgent);void fetchEmails();}
+                            catch {window.alert('Could not update the urgent flag.');}}}>{msg.is_urgent ? 'Urgent' : 'Mark urgent'}</button>}
                         {formatTime(msg.created_at)}
                         {isMine && (
                           msg.delivery === 'failed' ? (

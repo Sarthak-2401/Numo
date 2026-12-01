@@ -57,6 +57,12 @@ Select **Ask Yana** in the inbox. Ask “What amounts and due dates are on my tr
 
 Choose **Search mail** for a list of matches, or press Enter in the inbox search box. Results group messages into conversations, highlight search terms and link to the original emails.
 
+Yana can draft a reply or follow-up, suggest a job application subject line, find a slide deck from last week’s meeting, or attach a file from your PC. The editable draft shows the recipients, text and files. Select **Send email** to send it. You can also ask **“Schedule this email to go out tomorrow at 9 AM.”** Check the local time and select **Schedule email**. The running backend delivers queued messages even after you close the browser. If the backend is stopped, overdue messages are picked up when it starts again. Ask **“Show my scheduled emails”** to check delivery or failure status.
+
+Try **“Show me unread emails from today”** or **“Which emails are flagged urgent?”**. Use **Mark urgent** on a received message to flag it for your account. Incoming SMTP mail marked high priority is flagged automatically. Open a conversation to request a three-bullet summary or action items. For long threads Yana reviews excerpts from up to the latest 60 messages. To check a particular email for phishing indicators, select it in the conversation or open it from a Yana result and return to chat. The check inspects the message and link text locally without visiting websites.
+
+Ask “When did I last talk to Maya?” for the newest email you sent to or received from Maya. Yana shows the date and time in your browser’s time zone and links to that email. “When did Maya last email me?” checks incoming mail. In an open conversation, “When did we last talk?” uses that contact. These lookups work with Ollama offline.
+
 Search uses PostgreSQL full-text ranking over subjects and message text, sender filters, and calendar ranges in the browser’s time zone. “Last week” means the previous Monday through Sunday. Both sent and received messages are eligible. Spam, trash and drafts are excluded. Attachment contents are outside the search scope.
 
 For generated answers, run this from the project folder with Docker Desktop running:

@@ -16,11 +16,14 @@ const pool = new Pool({
 const SMTP_DOMAIN = process.env.SMTP_DOMAIN || 'numo.local';
 const maxMessageBytes = 10 * 1024 * 1024;
 let attachmentStorage: Promise<unknown> | undefined;
+let urgentFlag: Promise<unknown> | undefined;
 
 /**
  * Process incoming email and store in database
  */
 async function processEmail(parsedMail: ParsedMail, envelope: any): Promise<void> {
+  await (urgentFlag ??= pool.query('ALTER TABLE email_recipients ADD COLUMN IF NOT EXISTS is_urgent boolean NOT NULL DEFAULT false')
+    .catch(err => { urgentFlag = undefined; throw err; }));
   if (parsedMail.attachments.length) {
     await (attachmentStorage ??= pool.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS content BYTEA')
       .catch(err => { attachmentStorage = undefined; throw err; }));
@@ -115,9 +118,9 @@ async function processEmail(parsedMail: ParsedMail, envelope: any): Promise<void
 
       // Insert recipient
       await client.query(
-        `INSERT INTO email_recipients (email_id, recipient_email, recipient_type)
-         VALUES ($1, $2, 'to')`,
-        [emailResult.rows[0].id, recipientEmail]
+        `INSERT INTO email_recipients (email_id, recipient_email, recipient_type, is_urgent)
+         VALUES ($1, $2, 'to', $3)`,
+        [emailResult.rows[0].id, recipientEmail, parsedMail.priority === 'high']
       );
 
       // Handle attachments

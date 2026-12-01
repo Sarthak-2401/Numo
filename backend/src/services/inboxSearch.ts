@@ -44,12 +44,17 @@ export function parseInboxQuery(input: string, zone: string, now = new Date()) {
     }
     return ' ';
   });
+  const unread = /\bunread\b/i.test(remaining);
+  const urgent = /\b(?:flagged (?:as )?urgent|marked (?:as )?urgent|urgent (?:emails?|mail|messages?))\b/i.test(remaining);
+  if (unread) remaining = remaining.replace(/\bunread\b/gi, ' ');
+  if (urgent) remaining = remaining.replace(/\b(?:(?:flagged|marked) (?:as )?)?urgent\b/gi, ' ');
+  remaining = remaining.replace(/\bfrom\s*[?.!]?\s*$/i, '');
   let sender: string | null = null;
   remaining = remaining.replace(/\bfrom\s+(?:"([^"]+)"|(.+?))(?=\s+(?:about|regarding|with|containing|on the subject of)\b|[?!,;]|$)/i,
     (_match, quoted, name) => { sender = (quoted || name).trim().replace(/[.?!]+$/, ''); return ' '; });
   const words = remaining.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
   const terms = [...new Set(words.filter(word => !filler.has(word)))].slice(0, 20);
-  return { sender, start, end, terms };
+  return { sender, start, end, terms, unread, urgent };
 }
 
 export async function searchInbox(question: string, zone: string, userId: string, email: string, previousIds?: string[]) {
@@ -70,6 +75,8 @@ export async function searchInbox(question: string, zone: string, userId: string
       LEFT JOIN LATERAL (SELECT contact_name FROM contacts WHERE user_id = $2 AND contact_email = e.sender_email
                          ORDER BY updated_at DESC LIMIT 1) c ON true
       WHERE ${mailAccess} AND NOT (e.is_spam OR e.is_trash OR e.is_draft)
+        AND (NOT ($9::boolean OR $10::boolean) OR EXISTS (SELECT 1 FROM email_recipients r
+          WHERE r.email_id=e.id AND r.recipient_email=$3 AND (NOT $9 OR NOT r.is_read) AND (NOT $10 OR r.is_urgent)))
         AND ($8::uuid[] IS NULL OR e.id = ANY($8::uuid[]))
         AND ($4::text IS NULL OR strpos(lower(concat_ws(' ', e.sender_email, u.display_name, c.contact_name)), lower($4)) > 0)
         AND ($5::date IS NULL OR e.created_at >= ($5::date::timestamp AT TIME ZONE $7))
@@ -85,6 +92,6 @@ export async function searchInbox(question: string, zone: string, userId: string
         left(ts_headline('english', body, q, 'StartSel="", StopSel="", MaxFragments=2, MinWords=18, MaxWords=55, FragmentDelimiter=" … "'), 1400)
       END AS excerpt
     FROM ranked ORDER BY ts_rank_cd(document, q) DESC, date DESC, id`,
-    [words.join(' OR '), userId, email, filters.sender, filters.start, filters.end, zone, previousIds ?? null]);
+    [words.join(' OR '), userId, email, filters.sender, filters.start, filters.end, zone, previousIds ?? null, filters.unread, filters.urgent]);
   return { filters, sources: rows };
 }

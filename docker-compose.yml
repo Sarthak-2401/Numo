@@ -75,6 +75,7 @@ services:
     profiles: ["inbox-ai"]
     environment:
       OLLAMA_NO_CLOUD: "1"
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-15m}
     volumes:
       - ollama_models:/root/.ollama
     networks:

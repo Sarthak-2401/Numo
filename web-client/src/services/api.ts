@@ -60,18 +60,33 @@ export interface InboxSource {
   date: string;
 }
 export interface InboxResult {
+  compose?: ComposeRequest;
   filters: { terms: string[]; sender: string | null; start: string | null; end: string | null };
   sources: InboxSource[];
   answer: {
     status: 'answered' | 'insufficient' | 'unavailable';
     text?: string;
+    sourceLimit?: number;
     calculation?: { label: string; equation: string; inputs: { sourceId: string | null; quote: string }[] };
     claims: { text: string; quote: string; sourceId: string }[];
   } | null;
 }
 export interface YanaTurn { question: string; reply: string; sourceIds: string[] }
-export const queryInbox = (query: string, mode: 'ask' | 'search', signal: AbortSignal, history: YanaTurn[] = []) =>
-  api.post<InboxResult>('/inbox/query', { query, mode, history, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { signal });
+export function newMessageId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+export interface MailboxFile { id: string; emailId: string; filename: string; size_bytes: number; subject: string; date: string }
+export type ComposeRequest = { kind:'schedule'; localTime:string } | {
+  kind:'new'; target:string; recipients:string[]; subject:string; body:string; replyToEmailId?:string; needsFile:boolean; extendDraft?:boolean; files:MailboxFile[];
+};
+export const queryInbox = (query: string, mode: 'ask' | 'search', signal: AbortSignal, history: YanaTurn[] = [],
+  contacts?: { active?: string; messageId?: string; names: { name: string; email: string }[] }) =>
+  api.post<InboxResult>('/inbox/query', { query, mode, history, contacts, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { signal });
 
 export interface Attachment {
   id: string;
@@ -80,6 +95,7 @@ export interface Attachment {
   available: boolean;
 }
 export type OutboundFile = { filename: string; contentType: string; content: string } | { id: string };
+export interface OutgoingMail { clientMessageId?: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string; replyToEmailId?: string; attachments?: OutboundFile[] }
 
 export function encodeFile(file: File): Promise<OutboundFile> {
   return new Promise((resolve, reject) => {
@@ -102,8 +118,11 @@ export const emailAPI = {
     api.get(`/emails/${id}`),
   downloadFile: (emailId: string, fileId: string) =>
     api.get<Blob>(`/emails/${emailId}/attachments/${fileId}`, { responseType: 'blob' }),
-  sendEmail: (data: { clientMessageId?: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string; replyToEmailId?: string; attachments?: OutboundFile[] }) =>
+  sendEmail: (data: OutgoingMail) =>
     api.post('/emails/send', data),
+  scheduleEmail: (data: OutgoingMail, sendAt: string) =>
+    api.post<{status:string; sendAt:string}>('/emails/schedule', { ...data, sendAt }),
+  markUrgent: (id: string, urgent: boolean) => api.put('/emails/' + id + '/urgent', { urgent }),
   updateEmail: (id: string, data: { isRead?: boolean; isFavorite?: boolean; isSpam?: boolean; isTrash?: boolean }) =>
     api.patch(`/emails/${id}`, data),
   markAsRead: (id: string) =>

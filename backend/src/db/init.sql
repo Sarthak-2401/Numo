@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS email_recipients (
   email_id UUID NOT NULL REFERENCES emails(id) ON DELETE CASCADE,
   recipient_email VARCHAR(100) NOT NULL,
   recipient_type VARCHAR(5) NOT NULL DEFAULT 'to',
+  is_urgent BOOLEAN NOT NULL DEFAULT FALSE,
   is_read BOOLEAN DEFAULT FALSE
 );
 

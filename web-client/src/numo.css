@@ -200,6 +200,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outli
 .ask-greeting { max-width: 82%; margin: 0; }
 .ask-question, .ask-claim p, .yana-text { white-space: pre-wrap; }
 .yana-calculation > p { margin: 3px 0 6px; font-variant-numeric: tabular-nums; }
+.yana-draft { width:100%; font-size:13px; color:var(--text-primary); }
+.yana-draft fieldset { display:grid; gap:9px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.yana-draft legend { font-weight:600; padding:0 5px; }
+.yana-draft label { display:grid; gap:3px; overflow-wrap:anywhere; }
+.yana-draft input:not([type=checkbox]), .yana-draft textarea, .yana-draft select { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; color:inherit; font:inherit; background:var(--bg-secondary); }
+.yana-draft .yana-file { display:flex; align-items:baseline; gap:5px; }
+.yana-draft button, .urgent-flag { padding:4px 7px; border-radius:6px; color:var(--primary-hover); background:var(--bg-hover); }
+.yana-draft button[type=submit], .urgent-flag[aria-pressed=true] { background:var(--primary-hover); color:white; }
+.yana-draft button+button { margin-left:6px; }
 .ask-question { align-self: flex-end; margin: 0; border-color: transparent; border-radius: 13px 13px 3px 13px; background: var(--bubble-sent); color: var(--text-inverse); }
 .ask-claim + .ask-claim, .ask-claim + details, .ask-reply p + details { margin-top: 9px; }
 .ask-claim a, .ask-back { display: inline-flex; align-items: baseline; gap: 6px; color: var(--primary-hover); }

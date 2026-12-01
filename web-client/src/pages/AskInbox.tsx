@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Mail, Minus, Search, Sparkles, X } from 'lucide-react';
 import { emailAPI, queryInbox, type InboxResult, type InboxSource } from '../services/api';
+import { YanaDraft, prepareDraft, type CurrentMail, type AssistantDraft } from './YanaDraft';
 
 type Mode = 'ask' | 'search';
 interface Turn {
@@ -11,6 +12,7 @@ interface Turn {
   mode: Mode;
   result?: InboxResult;
   error?: string;
+  outcome?: string;
 }
 
 function Highlight({ text, terms }: { text: string; terms: Set<string> }) {
@@ -62,13 +64,13 @@ function Reply({ result }: { result: InboxResult }) {
     </div>)}
     {answer?.status === 'unavailable' && <p>Yana couldn’t reach the local model. Check that Ollama and your model are running, then try again.</p>}
     {answer?.status === 'insufficient' && <p>I need more information to answer that reliably. Try naming the sender or pasting the relevant text.</p>}
-    {answer?.status === 'answered' && result.sources.length > 6 && <small>This answer uses the first six matching emails.</small>}
+    {answer?.sourceLimit && <small>This answer uses the first {answer.sourceLimit} matching emails.</small>}
     {groups.size > 0 && <details className="ask-matches" open={answer?.status !== 'answered'}>
       <summary>Matching conversations ({groups.size})</summary>
       {[...groups.entries()].map(([id, messages]) => <article key={id}>
         <h3><Highlight text={messages[0].subject || '(No subject)'} terms={terms} /></h3>
         {messages.map(source => <Link key={source.id} to={sourceUrl(source.id)} className="ask-source">
-          <span><strong><Highlight text={source.sender} terms={terms} /></strong> · {new Date(source.date).toLocaleDateString()}</span>
+          <span><strong><Highlight text={source.sender} terms={terms} /></strong> · {new Date(source.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
           {source.subject !== messages[0].subject && <strong><Highlight text={source.subject} terms={terms} /></strong>}
           <span><Highlight text={source.excerpt || source.subject} terms={terms} /></span>
           <small>Open original email</small>
@@ -82,10 +84,13 @@ interface Props {
   contactQuery: string;
   onContactQuery: (value: string) => void;
   searchInput: RefObject<HTMLInputElement | null>;
-  activeChat: boolean;
+  activeAddress?: string;
+  customNames: Record<string, string>;
+  currentMail: CurrentMail;
+  focusedId?: string;
 }
 
-export default function AskInbox({ contactQuery, onContactQuery, searchInput, activeChat }: Props) {
+export default function AskInbox({ contactQuery, onContactQuery, searchInput, activeAddress, customNames, currentMail, focusedId }: Props) {
   const navigate = useNavigate();
   const open = Boolean(useMatch('/ask'));
   const [params] = useSearchParams();
@@ -93,6 +98,12 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
   const [draft, setDraft] = useState('');
   const [mode, setMode] = useState<Mode>('ask');
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [outgoing, setOutgoing] = useState<AssistantDraft | null>(null);
+  const [draftTurn, setDraftTurn] = useState<number>();
+  const [submitting, setSubmitting] = useState(false);
+  const openedEmail = useRef<string>(undefined);
+  useEffect(() => { openedEmail.current = undefined; }, [activeAddress]);
+  useEffect(() => { if (sourceId) openedEmail.current = sourceId; }, [sourceId]);
   const sequence = useRef(0);
   const pending = useRef<AbortController | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -103,7 +114,7 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
   const lastTurn = useRef<HTMLDivElement>(null);
   const scrollOnReply = useRef(true);
   const last = turns[turns.length - 1];
-  const busy = Boolean(last && !last.result && !last.error);
+  const busy = submitting || Boolean(last && !last.result && !last.error);
 
   useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
@@ -128,7 +139,7 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
   }
   async function submit(text: string, action: Mode) {
     const question = text.trim();
-    if (!question || (action === 'search' && question.length > 500)) return;
+    if (submitting || !question || (action === 'search' && question.length > 500)) return;
     const controller = new AbortController();
     pending.current?.abort();
     pending.current = controller;
@@ -146,8 +157,21 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
         return { question: t.question.slice(0, 1600), reply: reply.slice(0, 1200),
           sourceIds: [...new Set(cited.length ? cited : sources.map(s => s.id))].slice(0, 6) };
       });
-      const { data } = await queryInbox(question, action, controller.signal, chatContext);
-      if (!controller.signal.aborted) setTurns(previous => previous.map(t => t.id === id ? { ...t, result: data } : t));
+      const lower = question.toLowerCase();
+      const usableAddress = (address: string) => address.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(address);
+      const names = Object.entries(customNames)
+        .filter(([address, name]) => usableAddress(address) && name && (address === activeAddress || lower.includes(name.toLowerCase())))
+        .slice(0, 20).map(([email, name]) => ({ email, name: name.slice(0, 160) }));
+      const contacts = action === 'ask' ? { active: activeAddress && usableAddress(activeAddress) ? activeAddress : undefined,
+        messageId: focusedId || openedEmail.current, names } : undefined;
+      const { data } = await queryInbox(question, action, controller.signal, chatContext, contacts);
+      if (!controller.signal.aborted) {
+        setTurns(previous => previous.map(t => t.id === id ? { ...t, result: data } : t));
+        if (data.compose) {
+          const request = data.compose;
+          setOutgoing(old => prepareDraft(request,old,currentMail)); setDraftTurn(id);
+        }
+      }
     } catch {
       if (!controller.signal.aborted) setTurns(previous => previous.map(t => t.id === id ? { ...t, error: 'Could not complete the request. Please try again.' } : t));
     } finally {
@@ -171,7 +195,7 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
         }} />
       {contactQuery && <button type="button" aria-label="Clear search" onClick={() => onContactQuery('')}><X size={14} /></button>}
     </div></div>
-    {createPortal(<div className={'ask-widget' + (activeChat ? ' above-composer' : '')}
+    {createPortal(<div className={'ask-widget' + (activeAddress ? ' above-composer' : '')}
       onKeyDown={e => {
         if (e.key !== 'Escape' || !open) return;
         e.preventDefault(); e.stopPropagation();
@@ -194,6 +218,9 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
             <p className="ask-bubble ask-question">{turn.question}</p>
             <div className="ask-bubble ask-reply">{turn.result ? <Reply result={turn.result} />
               : <p>{turn.error || (turn.mode === 'ask' ? 'Looking for an answer…' : 'Finding emails…')}</p>}</div>
+            {turn.outcome && <p className="ask-bubble" role="status">{turn.outcome}</p>}
+            {turn.id === draftTurn && outgoing && <YanaDraft draft={outgoing} change={setOutgoing} lock={setSubmitting} disabled={busy}
+              finish={message=>{setOutgoing(null);setTurns(all=>all.map(t=>t.id===turn.id ? {...t,outcome:message} : t));}}/>}
           </div>)}
         </div>
         {sourceId ? <div className="ask-reader">
