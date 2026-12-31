@@ -1,15 +1,22 @@
 import axios from 'axios';
+import { isDemo } from '../demo/mode';
 
 // Same-origin by default. Separate frontend deployments can supply an API origin at build time.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: isDemo ? undefined : import.meta.env.VITE_API_URL || '/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+// A demo tab has no network transport, even for unsupported API operations.
+if (isDemo) {
+  api.defaults.adapter = async config => (await import('../demo/adapter')).demoAdapter(config);
+}
+
 // Intercept requests to add auth token
 api.interceptors.request.use((config) => {
+  if (isDemo) return config;
   const token = localStorage.getItem('numo_token');
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -21,7 +28,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem('numo_token')}`) {
+    if (!isDemo && error.response?.status === 401 && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem('numo_token')}`) {
       localStorage.removeItem('numo_token');
       localStorage.removeItem('numo_user');
       window.location.href = '/login';
@@ -82,7 +89,7 @@ export function newMessageId(): string {
 }
 export interface MailboxFile { id: string; emailId: string; filename: string; size_bytes: number; subject: string; date: string }
 export type ComposeRequest = { kind:'schedule'; localTime:string } | {
-  kind:'new'; target:string; recipients:string[]; subject:string; body:string; replyToEmailId?:string; needsFile:boolean; extendDraft?:boolean; files:MailboxFile[];
+  kind:'new'; target:string; recipients:string[]; subject:string; body:string; replyToEmailId?:string; needsFile:boolean; extendDraft?:boolean; localTime?:string; files:MailboxFile[];
 };
 export const queryInbox = (query: string, mode: 'ask' | 'search', signal: AbortSignal, history: YanaTurn[] = [],
   contacts?: { active?: string; messageId?: string; names: { name: string; email: string }[] }) =>

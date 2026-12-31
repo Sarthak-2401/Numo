@@ -166,6 +166,7 @@ const Auth: React.FC = () => {
             <button className="btn-primary step-next" onClick={() => setStep('terms')}>
               Continue <ArrowRight size={17} />
             </button>
+            <a className="demo-entry" href="/demo/inbox">Try demo login <ArrowRight size={15} /></a>
           </div>
         ) : step === 'terms' ? (
           <div className="onboarding-step fade-in" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>

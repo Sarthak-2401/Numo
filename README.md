@@ -2,6 +2,28 @@
 
 Numo is a browser-based email app where your phone number gives you a mailbox. On a default installation, a number ending in `5550101234` gets the address `5550101234@numo.local`. Sign in, enter another registered user's number, and exchange email in a conversation.
 
+## Portfolio demo
+
+Open [the demo](http://localhost:3000/demo) on a running installation, or select **Try demo login** on the sign-in screen. The direct link [Demo inbox](http://localhost:3000/demo/inbox) skips the welcome screen. The demo opens a fictional mailbox without signup, OTP, or access to any signed-in account.
+
+1. Reply to Ajay, then open Maya’s conversation and download the Orbit meeting deck.
+2. Choose **Ask Yana** and try **Total my receipt** or **Check for phishing**. Open a citation to inspect the sample email.
+3. Try the scheduling suggestion, edit the draft, and approve it. Ask **Show my scheduled emails** to see the queue.
+4. **Reset** restores the sample data. **Exit demo** clears the demo and returns to the welcome screen.
+
+The demo simulates Yana and delivery in the browser. It never sends mail to external addresses. Changes use this tab’s session storage. Visitor-added attachments last until refresh. The queue processes due mail locally when you next view the demo inbox.
+
+### Host the demo as a static portfolio project
+
+From the project root, run these commands with Node.js and npm installed.
+
+```powershell
+npm --prefix web-client ci
+npm --prefix web-client run build:demo
+```
+
+Publish only the contents of `web-client/dist-portfolio/` on a static host. For a service that builds from Git, set the project directory to `web-client`, the build command to `npm run build:demo`, and the output directory to `dist-portfolio`. This build uses relative assets and hash navigation, so it also works in a subfolder such as `/numo/`. Link your portfolio’s **Live demo** button to that folder, or append `#/inbox` to open the inbox directly. The demo needs no environment variables, database, Docker services or model server. Preview the standalone version locally with `npm --prefix web-client run dev:demo`.
+
 ## What you can do
 
 - Read incoming and outgoing messages in one thread. On desktop, the conversation list stays beside the open thread. On a small screen, the thread opens full-screen.
@@ -57,9 +79,13 @@ Select **Ask Yana** in the inbox. Ask “What amounts and due dates are on my tr
 
 Choose **Search mail** for a list of matches, or press Enter in the inbox search box. Results group messages into conversations, highlight search terms and link to the original emails.
 
-Yana can draft a reply or follow-up, suggest a job application subject line, find a slide deck from last week’s meeting, or attach a file from your PC. The editable draft shows the recipients, text and files. Select **Send email** to send it. You can also ask **“Schedule this email to go out tomorrow at 9 AM.”** Check the local time and select **Schedule email**. The running backend delivers queued messages even after you close the browser. If the backend is stopped, overdue messages are picked up when it starts again. Ask **“Show my scheduled emails”** to check delivery or failure status.
+Try **“Send a mail to Ajay saying I’ll be 10 minutes late.”** Yana looks up names you saved in Numo, including custom names on this device. If several saved contacts match, choose the intended address. Review the recipient, message and files, then select **Approve and send**. Yana can also draft a reply or follow-up, suggest a job application subject line, find a meeting deck, or attach a file from your PC.
 
-Try **“Show me unread emails from today”** or **“Which emails are flagged urgent?”**. Use **Mark urgent** on a received message to flag it for your account. Incoming SMTP mail marked high priority is flagged automatically. Open a conversation to request a three-bullet summary or action items. For long threads Yana reviews excerpts from up to the latest 60 messages. To check a particular email for phishing indicators, select it in the conversation or open it from a Yana result and return to chat. The check inspects the message and link text locally without visiting websites.
+For scheduled delivery, ask **“Draft and schedule an email to Ajay tomorrow at 9:15 AM IST about the launch”** or **“Schedule this email for 5 February at 6 PM.”** Yana uses India Standard Time (UTC+05:30) even if your device uses another time zone. Numeric dates use day/month/year. A time without a date means its next occurrence. Check the date and AM/PM, then select **Approve and schedule**. You can close the browser after approval. The backend must be running to deliver on time and picks up overdue messages when it restarts. Ask **“Show my scheduled emails”** to check delivery or failure status.
+
+Select a message and ask **“Sum the amounts in this message”** or paste an itemized list with one amount per line. For example, rice 50, groceries 400, oil 79 and soap 40 give **50 + 400 + 79 + 40 = 569**. Clear itemized lists work with Ollama offline.
+
+Try **“Show me unread emails from today”** or **“Which emails are flagged urgent?”** Use **Mark urgent** on a received message to flag it for your account. Incoming SMTP mail marked high priority is flagged automatically. Open a conversation or paste text and ask **“Summarize this chat”** for up to three short bullets. You can also request action items or ask **“Is this chat phishing?”** Yana checks excerpts from up to the latest 60 messages and highlights the strongest warning signs. Select a particular email to check it individually. The check examines wording and links locally without opening websites. It cannot verify the sender.
 
 Ask “When did I last talk to Maya?” for the newest email you sent to or received from Maya. Yana shows the date and time in your browser’s time zone and links to that email. “When did Maya last email me?” checks incoming mail. In an open conversation, “When did we last talk?” uses that contact. These lookups work with Ollama offline.
 

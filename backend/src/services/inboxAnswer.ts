@@ -1,8 +1,8 @@
 import { searchInbox, type SearchSource } from './inboxSearch';
-import { groundedCalculation, simpleArithmetic, supportingQuote, type Calculation } from './yanaCalculator';
+import { groundedCalculation, itemizedTotal, simpleArithmetic, supportingQuote, totalRequest, type Calculation } from './yanaCalculator';
 import { lastContact, timingRequest, type ContactContext, type Direction } from './lastContact';
 import { localChat } from './localChat';
-import { assistantMailTask } from './assistantMail';
+import { assistantMailTask, threadMessages } from './assistantMail';
 
 export interface ChatTurn { question: string; reply: string; sourceIds: string[] }
 interface Claim { text: string; sourceId: string; quote: string }
@@ -85,12 +85,27 @@ export async function askYana(question: string, zone: string, userId: string, em
   contacts: ContactContext = {}) {
   const calculation = simpleArithmetic(question);
   if (calculation) return { ...emptySearch, answer: { status: 'answered', claims: [], calculation } };
+  const recentIds = history[history.length - 1]?.sourceIds;
+  const total = totalRequest(question);
+  if (total && 'pasted' in total) {
+    const calculation = itemizedTotal(total.pasted);
+    if (calculation) return { ...emptySearch, answer: { status: 'answered', claims: [], calculation } };
+  } else if (total) {
+    const id = contacts.messageId || (!contacts.active && recentIds?.length === 1 ? recentIds[0] : undefined);
+    const [mail] = await threadMessages(userId, email, contacts.active, id, true);
+    if (!mail) return { ...emptySearch, answer: { status: 'answered', claims: [], text: 'Open the message or paste its amounts here.' } };
+    const { html, truncated, ...source } = mail;
+    // A partial body could omit a charge or a discount.
+    const calculation = truncated ? undefined : itemizedTotal(source.excerpt, source.id);
+    const answer = calculation ? { status: 'answered', claims: [], calculation } :
+      { status: 'answered', claims: [], text: 'I couldn’t isolate the amounts reliably. Paste just the items with one amount per line.' };
+    return { ...emptySearch, sources: [source], answer };
+  }
   const timing = timingRequest(question);
   if (timing) return lastContact(timing, zone, userId, email, contacts);
   // Bound both model calls together to stay inside the reverse proxy timeout.
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(110_000)]);
   const conversation = history.map(({ question, reply, sourceIds }) => ({ question, reply, hadEmails: sourceIds.length > 0 }));
-  const recentIds = history[history.length - 1]?.sourceIds;
   const task = await assistantMailTask(question, zone, userId, email, contacts, recentIds || [], deadline);
   if (task) return task;
   let scope: Scope = 'mailbox';

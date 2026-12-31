@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:demo": "tsc && vite build --mode portfolio --base ./ --outDir dist-portfolio",
+    "dev:demo": "vite --mode portfolio --host 127.0.0.1",
     "preview": "vite preview"
   },
   "devDependencies": {

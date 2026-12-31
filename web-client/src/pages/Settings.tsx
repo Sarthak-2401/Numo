@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { settingsAPI } from '../services/api';
+import { inboxPath, isDemo, logo } from '../demo/mode';
 import {
   ArrowLeft, User, Mail, Globe, Shield, Plus, Trash2, Save, Camera,
   Inbox, Send, PenSquare, RefreshCw
@@ -39,7 +40,7 @@ const Settings: React.FC = () => {
     try {
       await settingsAPI.updateSettings({ displayName, language });
       setUser({ ...user!, displayName });
-      localStorage.setItem('numo_user', JSON.stringify({ ...user, displayName }));
+      if (!isDemo) localStorage.setItem('numo_user', JSON.stringify({ ...user, displayName }));
       setMessage('Profile updated successfully!');
       setTimeout(() => setMessage(''), 3000);
     } catch (error) {
@@ -58,7 +59,7 @@ const Settings: React.FC = () => {
       setMessage('Alias created successfully!');
       setTimeout(() => setMessage(''), 3000);
     } catch (error: any) {
-      setMessage(error.response?.data?.error || 'Failed to create alias');
+      setMessage(error.response?.data?.error || (isDemo && error.message) || 'Failed to create alias');
     }
   };
 
@@ -75,12 +76,15 @@ const Settings: React.FC = () => {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <button className="icon-btn" aria-label="Back to inbox" onClick={() => navigate('/')} style={{ marginRight: '4px' }}>
+          <button className="icon-btn" aria-label="Back to inbox" onClick={() => navigate(inboxPath)} style={{ marginRight: '4px' }}>
             <ArrowLeft size={20} />
           </button>
-          <span className="wordmark"><img src="/favicon.svg" width="28" height="28" alt="" />Numo</span>
+          <span className="wordmark"><img src={logo} width="28" height="28" alt="" />Numo</span>
         </div>
-        <nav className="sidebar-nav" style={{ padding: '12px 8px' }}>
+        <nav className="sidebar-nav" style={{ padding: '12px 8px' }} onClick={event => {
+          const anchor = (event.target as Element).closest('a');
+          if (isDemo && anchor) { event.preventDefault(); document.querySelector(anchor.hash)?.scrollIntoView(); }
+        }}>
           <a href="#profile" className="nav-item active">
             <User size={20} /> <span>Profile</span>
           </a>
@@ -98,7 +102,7 @@ const Settings: React.FC = () => {
 
       <main className="main-content">
         <div className="settings-header" style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <button className="icon-btn" aria-label="Back to inbox" onClick={() => navigate('/')} style={{ color: 'var(--primary)' }}>
+          <button className="icon-btn" aria-label="Back to inbox" onClick={() => navigate(inboxPath)} style={{ color: 'var(--primary)' }}>
             <ArrowLeft size={24} />
           </button>
           <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Account Settings</h2>

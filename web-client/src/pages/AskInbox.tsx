@@ -4,6 +4,10 @@ import { Link, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Mail, Minus, Search, Sparkles, X } from 'lucide-react';
 import { emailAPI, queryInbox, type InboxResult, type InboxSource } from '../services/api';
 import { YanaDraft, prepareDraft, type CurrentMail, type AssistantDraft } from './YanaDraft';
+import { inboxPath, isDemo } from '../demo/mode';
+
+const examples = ['Summarize the design launch', 'Total my receipt', 'Check for phishing',
+  'Schedule an email to Ajay tomorrow at 9 AM about the launch', 'Show urgent emails', 'Show my scheduled emails'];
 
 type Mode = 'ask' | 'search';
 interface Turn {
@@ -133,7 +137,7 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
     else composer.current?.focus();
   }
   function minimize() {
-    navigate('/', { replace: true });
+    navigate(inboxPath, { replace: true });
     const target = opener.current?.getClientRects().length ? opener.current : launcher.current;
     target?.focus({ preventScroll: true });
   }
@@ -160,8 +164,8 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
       const lower = question.toLowerCase();
       const usableAddress = (address: string) => address.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(address);
       const names = Object.entries(customNames)
-        .filter(([address, name]) => usableAddress(address) && name && (address === activeAddress || lower.includes(name.toLowerCase())))
-        .slice(0, 20).map(([email, name]) => ({ email, name: name.slice(0, 160) }));
+        .filter(([address, name]) => usableAddress(address) && name.trim() && (address === activeAddress || lower.includes(name.trim().toLowerCase())))
+        .slice(0, 20).map(([email, name]) => ({ email, name: name.trim().slice(0, 160) }));
       const contacts = action === 'ask' ? { active: activeAddress && usableAddress(activeAddress) ? activeAddress : undefined,
         messageId: focusedId || openedEmail.current, names } : undefined;
       const { data } = await queryInbox(question, action, controller.signal, chatContext, contacts);
@@ -179,7 +183,7 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
     }
   }
 
-  const status = busy ? (last.mode === 'ask' ? 'Thinking…' : 'Searching your mail…') : 'Your local AI assistant';
+  const status = busy ? (last.mode === 'ask' ? 'Thinking…' : 'Searching your mail…') : isDemo ? 'Demo · Simulated replies' : 'Your local AI assistant';
   return <>
     <button className="ask-entry" aria-haspopup="dialog" aria-expanded={open} aria-controls="ask-panel"
       onClick={e => { if (!draft && contactQuery) setDraft(contactQuery); show(e.currentTarget); }}>
@@ -213,13 +217,16 @@ export default function AskInbox({ contactQuery, onContactQuery, searchInput, ac
             const el = e.currentTarget;
             scrollOnReply.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
           }}>
-          <p className="ask-bubble ask-greeting">Hi, I’m Yana. Ask me about your mail or paste text to work with. Try “What’s the total on my travel receipts?”</p>
+          {isDemo ? <div className="demo-questions">
+            <p>Hi, I’m Yana. Try a question about the sample inbox.</p>
+            {examples.map(q => <button key={q} disabled={busy} onClick={() => { setMode('ask'); void submit(q, 'ask'); }}>{q}</button>)}
+          </div> : <p className="ask-bubble ask-greeting">Hi, I’m Yana. Ask me about your mail or paste text to work with. Try “What’s the total on my travel receipts?”</p>}
           {turns.map(turn => <div className="ask-turn" key={turn.id} ref={turn === last ? lastTurn : undefined}>
             <p className="ask-bubble ask-question">{turn.question}</p>
             <div className="ask-bubble ask-reply">{turn.result ? <Reply result={turn.result} />
               : <p>{turn.error || (turn.mode === 'ask' ? 'Looking for an answer…' : 'Finding emails…')}</p>}</div>
             {turn.outcome && <p className="ask-bubble" role="status">{turn.outcome}</p>}
-            {turn.id === draftTurn && outgoing && <YanaDraft draft={outgoing} change={setOutgoing} lock={setSubmitting} disabled={busy}
+            {turn.id === draftTurn && outgoing && <YanaDraft draft={outgoing} names={customNames} change={setOutgoing} lock={setSubmitting} disabled={busy}
               finish={message=>{setOutgoing(null);setTurns(all=>all.map(t=>t.id===turn.id ? {...t,outcome:message} : t));}}/>}
           </div>)}
         </div>

@@ -53,6 +53,62 @@ export function simpleArithmetic(question: string): Calculation | undefined {
   } catch { return; }
 }
 
+// Keep ordinary itemized totals independent of the model. Only explicit references
+// to a single message may use the open mail when no list was pasted.
+export function totalRequest(question: string): { pasted: string } | { selected: true } | undefined {
+  const request = /^(?:(?:hey )?yana,?\s+)?(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:sum|total|add(?: up)?|(?:what(?:'s| is)|calculate|find|give me|tell me) (?:the )?(?:sum|total))\b/i;
+  const lastLine = question.lastIndexOf('\n');
+  const tail = question.slice(lastLine + 1).trim();
+  if (lastLine > 0 && request.test(tail) && !/\d/.test(tail) && /\d/.test(question.slice(0, lastLine))) {
+    return { pasted: question.slice(0, lastLine) };
+  }
+  const intent = request.exec(question);
+  if (!intent || /\b(?:attach(?:ment)?|draft|schedule|send|recipient|average|percent|excluding|except)\b/i.test(question)) return;
+  const rest = question.slice(intent[0].length).trim();
+  if (/\d/.test(rest)) {
+    const pasted = rest.replace(/^[^\d\n:?!]*[:\n?!]/, '').replace(/^(?:the )?total\b/i, '').trim();
+    return { pasted };
+  }
+  if (/\badd$/i.test(intent[0]) && !/\b(?:amounts?|numbers?|costs?|prices?|expenses?|values?)\b/i.test(rest)) return;
+  if (/\b(?:this|that|selected|open|latest|last|given|following) (?:e-?mail|mail|message|chat)[.?!]*$/i.test(rest)) return { selected: true };
+}
+
+// Accept one price per item. Leave quantities, dates, mixed currencies and
+// existing totals out of this shortcut rather than reporting a partial sum.
+export function itemizedTotal(text: string, sourceId: string | null = null): Calculation | undefined {
+  const inputs: Evidence[] = [];
+  const values: string[] = [];
+  let currency = '';
+  let cents = 0n;
+  for (const row of text.split(/[\n\\;]|,\s+|\s+and\s+/i)) {
+    const quote = row.trim();
+    if (!/\d/.test(quote)) continue;
+    if (/\b(?:subtotal|total|date|phone|tel|id|ref|account|order|invoice|otp|pin|code|year)\b|[#%]/i.test(quote)) return;
+    // A detached hyphen is a list marker or separator. Keep signs attached to the price.
+    const line = normalize(quote).replace(/(?:^| )- /g, ' ');
+    const match = /(?:^|[ :=])([+−-]?)(₹|INR|Rs\.?|\$|USD|£|GBP|€|EUR)? ?([+−-]?)([\d,]+)(?:\.(\d{1,2}))?[.?!]?$/i.exec(line);
+    if (!match || /\d/.test(line.slice(0, match.index))) return;
+    const [, sign, unit, afterCurrency, whole, fraction = ''] = match;
+    if (sign && afterCurrency || !/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(whole)) return;
+    if (unit) {
+      const code = /^(?:₹|inr|rs)/i.test(unit) ? 'INR' : /^(?:\$|usd)/i.test(unit) ? 'USD' : /^(?:£|gbp)/i.test(unit) ? 'GBP' : 'EUR';
+      if (currency && currency !== code) return;
+      currency = code;
+    }
+    const negative = /[-−]/.test(sign + afterCurrency);
+    const digits = whole.replace(/,/g, '');
+    if (digits.length > 18 || inputs.length >= 100) return;
+    cents += BigInt(digits + fraction.padEnd(2, '0')) * (negative ? -1n : 1n);
+    const value = digits + (fraction ? '.' + fraction : '');
+    values.push(negative ? '(-' + value + ')' : value);
+    inputs.push({ sourceId, quote });
+  }
+  if (inputs.length < 2) return;
+  const total = (cents < 0n ? -cents : cents).toString().padStart(3, '0');
+  const result = (cents < 0n ? '-' : '') + total.slice(0, -2) + (total.endsWith('00') ? '' : '.' + total.slice(-2));
+  return { label: currency ? 'Total (' + currency + ')' : 'Total', equation: values.join(' + ') + ' = ' + result, inputs };
+}
+
 const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 function containsQuote(text: string, quote: string) {
   const full = normalize(text);

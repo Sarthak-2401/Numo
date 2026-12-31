@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { emailAPI, encodeFile, newMessageId, type Attachment } from '../services/api';
 import AskInbox from './AskInbox';
+import { isDemo, logo } from '../demo/mode';
 import { Paperclip, Download } from 'lucide-react';
 import { Send, ArrowLeft, Plus, Settings, LogOut, Check, CheckCheck, MessageCircle, Maximize2, Minimize2, Menu, Sparkles, X, User, Trash2, Search, HelpCircle, Info, Forward, Edit2, Copy } from 'lucide-react';
 
@@ -76,12 +77,13 @@ const QUICK_REPLIES = [
 ];
 
 
-const Home: React.FC = () => {
+const Home: React.FC<{ initialNames?: Record<string, string> }> = ({ initialNames = {} }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const cacheKey = `numo_threads_${user?.id}`;
-  const namesKey = `numo_names_${user?.id}`;
+  const namesKey = isDemo ? 'numo_demo_names' : `numo_names_${user?.id}`;
   const [threads, setThreads] = useState<Thread[]>(() => {
+    if (isDemo) return [];
     try {
       const saved = localStorage.getItem(cacheKey);
       const cached: Thread[] = saved ? JSON.parse(saved) : [];
@@ -92,26 +94,28 @@ const Home: React.FC = () => {
       return [];
     }
   });
-  const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<string | null>(() =>
+    isDemo && window.matchMedia('(min-width: 769px)').matches ? 'ajay@numo.example' : null);
   const activeThread = threads.find(thread => thread.contactEmail === selectedAddress);
   const searchInput = useRef<HTMLInputElement>(null);
   const refreshNumber = useRef(0);
   const inFlight = useRef(new Set<string>());
-  useEffect(() => { localStorage.setItem(cacheKey, JSON.stringify(threads)); }, [cacheKey, threads]);
+  useEffect(() => { if (!isDemo) localStorage.setItem(cacheKey, JSON.stringify(threads)); }, [cacheKey, threads]);
   
   const [customNames, setCustomNames] = useState<Record<string, string>>(() => {
     try {
-      const saved = localStorage.getItem(namesKey);
-      return saved ? JSON.parse(saved) : {};
+      const saved = (isDemo ? sessionStorage : localStorage).getItem(namesKey);
+      return saved ? JSON.parse(saved) : initialNames;
     } catch (e) {
-      return {};
+      return initialNames;
     }
   });
 
   const saveCustomName = (email: string, name: string) => {
     const updated = { ...customNames, [email]: name };
     setCustomNames(updated);
-    localStorage.setItem(namesKey, JSON.stringify(updated));
+    try { (isDemo ? sessionStorage : localStorage).setItem(namesKey, JSON.stringify(updated)); }
+    catch { /* Keep the name in memory if the browser has disabled storage. */ }
     setThreads(prev => prev.map(t => t.contactEmail === email ? { ...t, contactName: name } : t));
 
   };
@@ -420,6 +424,7 @@ const Home: React.FC = () => {
   }, [selectedAddress, unreadIds]);
 
   const getInitials = (name: string) => {
+    if (isDemo && name.includes(' ')) return name.trim().split(/ +/).map(part => part[0]).slice(0, 2).join('').toUpperCase();
     let cleanName = name.split('@')[0];
     cleanName = cleanName.replace(/[^a-zA-Z]/g, '');
     if (!cleanName) return <User size={20} />;
@@ -537,9 +542,9 @@ const Home: React.FC = () => {
         <div className="hb-overlay" onClick={() => setIsMenuOpen(false)}>
           <div className="hb-menu" onClick={e => e.stopPropagation()}>
             <div className="hb-header">
-              <div className="hb-avatar">{getInitials(user?.email || '')}</div>
+              <div className="hb-avatar">{getInitials(user?.displayName || user?.email || '')}</div>
               <div className="hb-user-info">
-                <h3>{(user?.email || '').split('@')[0]}</h3>
+                <h3>{user?.displayName || (user?.email || '').split('@')[0]}</h3>
                 <p>{user?.email}</p>
               </div>
               <button className="icon-btn" onClick={() => setIsMenuOpen(false)} style={{ background: 'transparent', border: 'none' }}>
@@ -604,14 +609,14 @@ const Home: React.FC = () => {
                 <button className="icon-btn" onClick={() => setIsMenuOpen(true)} style={{ border: 'none', background: 'transparent' }} title="Menu">
                   <Menu size={24} color="var(--primary)" />
                 </button>
-                <div className="wordmark inbox-brand"><img src="/favicon.svg" alt="" width="29" height="29" />Numo</div>
+                <div className="wordmark inbox-brand"><img src={logo} alt="" width="29" height="29" />Numo</div>
               </div>
               <div className="header-actions">
                 <button className="icon-btn" onClick={() => setIsThreadSelectMode(true)} title="Select Chats" style={{ border: 'none', background: 'transparent', marginRight: '8px' }}>
                    <CheckCheck size={20} color="var(--primary)" />
                 </button>
                 <button className="icon-btn" onClick={() => setIsMenuOpen(true)} title="Profile">
-                  <div className="hb-avatar-small">{getInitials(user?.email || '')}</div>
+                  <div className="hb-avatar-small">{getInitials(user?.displayName || user?.email || '')}</div>
                 </button>
               </div>
             </>
@@ -689,7 +694,7 @@ const Home: React.FC = () => {
                      {selectedThreads.has(thread.contactEmail) && <Check size={14} color="var(--text-inverse)" />}
                    </div>
                 )}
-                <div className="thread-avatar">
+                <div className="thread-avatar" data-contact={isDemo ? thread.contactEmail : undefined}>
                   {getInitials(thread.contactName)}
                 </div>
                 <div className="thread-info">
@@ -779,10 +784,10 @@ const Home: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <button className="back-btn" onClick={() => { setSelectedAddress(null); setIsExpandedCompose(false); }}>
+                  <button className="back-btn" aria-label="Back to conversations" onClick={() => { setSelectedAddress(null); setIsExpandedCompose(false); }}>
                     <ArrowLeft size={24} />
                   </button>
-                  <div className="thread-avatar" style={{ width: '40px', height: '40px', fontSize: '1rem' }}>
+                  <div className="thread-avatar" data-contact={isDemo ? activeThread.contactEmail : undefined} style={{ width: '40px', height: '40px', fontSize: '1rem' }}>
                     {getInitials(activeThread.contactName)}
                   </div>
                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1047,7 +1052,7 @@ const Home: React.FC = () => {
           </>
         ) : (
           <div className="empty-room inbox-idle">
-            <img src="/favicon.svg" alt="" width="64" height="64" />
+            <img src={logo} alt="" width="64" height="64" />
             <h2>Open a conversation</h2>
             <p>Choose a conversation from your inbox to read or reply.</p>
           </div>
@@ -1059,7 +1064,7 @@ const Home: React.FC = () => {
         <div className="new-chat-modal" onClick={(e) => { if(e.target === e.currentTarget) setShowNewChat(false); }}>
           <div className="new-chat-box">
             <h3>New message</h3>
-            {'contacts' in navigator && <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+            {!isDemo && 'contacts' in navigator && <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
               <button className="btn-secondary" style={{ flex: 1, padding: '8px', borderRadius: '8px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={handlePickContact}>
                 <User size={16} color="var(--primary)" /> Pick from Contacts
               </button>
@@ -1085,7 +1090,7 @@ const Home: React.FC = () => {
       {showAboutModal && (
         <div className="modal-overlay" onClick={() => setShowAboutModal(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()} style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-secondary)', borderRadius: '16px', maxWidth: '340px', width: '90%' }}>
-            <img src="/favicon.svg" width="48" height="48" alt="" />
+            <img src={logo} width="48" height="48" alt="" />
             <h2>About Numo</h2>
             <p className="about-copy">Your phone number is your email address. Numo keeps the messages you send and receive together in one conversation.</p>
             <p className="about-address">{user?.email}</p>

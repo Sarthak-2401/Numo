@@ -260,6 +260,46 @@ test('Yana answers introductions and prepares editable drafts, resolves recipien
   assert.equal((await pool.query('SELECT count(*) AS n FROM emails')).rows[0].n,before);
 });
 
+test('Yana prepares a named draft and an IST delivery time together without sending or queuing', async () => {
+  const contacts = { names: [{ name: 'Ajay', email: '8449261053@numo.local' }] };
+  const ask = async query => (await run(query, 'ask', owner.token, { contacts, timeZone: 'America/Los_Angeles' })).data;
+  const counts = async () => (await pool.query('SELECT (SELECT count(*) FROM emails) AS sent, (SELECT count(*) FROM numo_scheduled_mail) AS jobs')).rows[0];
+  const before = await counts();
+  reply = { subject: 'Launch', body: 'Hi Ajay, the launch is ready.' };
+  const result = await ask('Please draft and schedule an email to Ajay on 5 January 2032 at 12:15 AM IST about the launch.');
+  assert.equal(result.compose.kind, 'new');
+  assert.deepEqual(result.compose.recipients, [contacts.names[0].email]);
+  assert.equal(result.compose.body, reply.body);
+  assert.equal(result.compose.localTime, '2032-01-05T00:15');
+  assert.match(result.answer.text, /12:15 AM IST/);
+  assert.doesNotMatch(prompts.at(-1).body.messages[1].content, /January|12:15|schedule/);
+  const count = prompts.length;
+  const immediate = await ask('Send a mail to ajay saying Can you join at 6 PM?');
+  assert.deepEqual(immediate.compose.recipients, result.compose.recipients);
+  assert.equal(immediate.compose.localTime, undefined);
+  assert.equal(immediate.compose.body, 'Can you join at 6 PM?');
+  const active = await run('Send a mail saying Hello', 'ask', owner.token, { contacts: { active: contacts.names[0].email } });
+  assert.deepEqual(active.data.compose.recipients, result.compose.recipients);
+  assert.equal((await ask('Schedule an email for tomorrow at 9 AM')).compose.kind, 'schedule');
+  const invalid = await ask('Schedule a mail to Ajay on 31 April 2032 at 9 PM saying Hello');
+  assert.equal(invalid.compose.localTime, '');
+  assert.deepEqual(invalid.compose.recipients, result.compose.recipients);
+  assert.match((await ask('What is the current date and time?')).answer.text, /[AP]M IST$/);
+  assert.equal(prompts.length, count);
+  assert.deepEqual(await counts(), before);
+});
+
+test('saved contact names take priority over mailbox guesses and duplicate names require a choice', async () => {
+  await pool.query('INSERT INTO contacts(user_id,contact_phone,contact_email,contact_name) VALUES ($1,$2,$3,$4),($5,$6,$7,$4)',
+    [owner.user.id, '4444444444', 'saved@numo.test', 'Sarthak', stranger.user.id, '5555555555', 'private@numo.test']);
+  const q = 'Send Sarthak a mail saying Hello';
+  assert.deepEqual((await run(q, 'ask')).data.compose.recipients, ['saved@numo.test']);
+  const contacts = { names: [{ name: 'Sarthak', email: 'another@numo.test' }] };
+  const ambiguous = (await run(q, 'ask', owner.token, { contacts })).data;
+  assert.deepEqual(ambiguous.compose.recipients.sort(), ['another@numo.test', 'saved@numo.test']);
+  assert.match(ambiguous.answer.text, /Choose/);
+});
+
 test('unread and urgent searches use recipient state, date and sender filters', async () => {
   const id = (await pool.query("INSERT INTO emails(sender_email,subject,body) VALUES('notify@example.test','Review','Review this') RETURNING id")).rows[0].id;
   for (const account of [owner,stranger]) await pool.query('INSERT INTO email_recipients(email_id,recipient_email) VALUES($1,$2)',[id,account.user.email]);
