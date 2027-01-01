@@ -133,18 +133,31 @@ router.post('/recovery/request', async (req, res, next) => {
     const raw = newToken();
     const link = recoveryUrl(raw);
     await pool.query('DELETE FROM numo_auth_limits WHERE expires_at <= now()');
-    if (await allow('recovery-ip:' + req.ip, 40, 900) && await allow('recovery:' + phone, 1, 60)
-        && await allow('recovery-hour:' + phone, 5, 3600)) {
-      const contact = await pool.query(`UPDATE numo_recovery_contacts r SET link_hash=$2,
-        link_expires_at=now() + interval '15 minutes' FROM users u
-        WHERE u.id=r.user_id AND u.phone=$1 RETURNING r.email`, [phone, digest(raw)]);
-      if (contact.rowCount) {
-        try {
-          await sendAccountEmail(contact.rows[0].email, 'Your Numo sign-in link',
-            `Open this link and select Sign in to access your Numo mailbox:\n${link}\n\nThe link works once and expires in 15 minutes. If you did not request it, ignore this email.`);
-        } catch { console.error('Recovery email delivery failed. Check the configured mail relay.'); }
-      }
+    if (!await allow('recovery-ip:' + req.ip, 40, 900) || !await allow('recovery:' + phone, 1, 60)
+        || !await allow('recovery-hour:' + phone, 5, 3600)) {
+      res.status(429).json({ error: 'Too many sign-in link requests. Please wait before trying again.' }); return;
     }
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      // Keep the old link valid unless the relay accepts its replacement. Locking
+      // also prevents a concurrent confirmation from being undone by this request.
+      const contact = await client.query(`SELECT r.user_id, r.email FROM numo_recovery_contacts r
+        JOIN users u ON u.id=r.user_id WHERE u.phone=$1 FOR UPDATE OF r`, [phone]);
+      if (contact.rowCount) {
+        await sendAccountEmail(contact.rows[0].email, 'Your Numo sign-in link',
+          `Open this link to sign in to your Numo mailbox:\n${link}\n\nThe link works once and expires in 15 minutes. If you did not request it, ignore this email.`);
+        await client.query(`UPDATE numo_recovery_contacts SET link_hash=$2,
+          link_expires_at=now() + interval '15 minutes' WHERE user_id=$1`, [contact.rows[0].user_id, digest(raw)]);
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      // Failed delivery must not force the user to wait through the resend cooldown.
+      await client.query('DELETE FROM numo_auth_limits WHERE key=$1', [digest('recovery:' + phone)]);
+      console.error('Recovery email delivery failed. Check the configured mail relay.');
+      res.status(503).json({ error: 'Could not send a sign-in link right now. Please try again.' }); return;
+    } finally { client.release(); }
     res.json(genericReply);
   } catch (err) { next(err); }
 });

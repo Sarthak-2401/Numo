@@ -1,5 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -65,30 +65,42 @@ export function EnrollRecoveryEmail({ enrollmentToken, restart }: { enrollmentTo
 }
 
 export function RecoveryLink() {
-  const [token] = useState(() => window.location.hash.slice(1));
+  const token = useLocation().hash.slice(1);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const { signIn } = useAuth();
+  const [busy, setBusy] = useState(Boolean(token));
+  const [attempt, setAttempt] = useState(0);
+  const confirmation = useRef<{ token: string; request: ReturnType<typeof authAPI.confirmRecovery> } | null>(null);
+  const { signIn, isLoading } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => { window.history.replaceState(null, '', window.location.pathname); }, []);
-
-  async function confirm() {
-    setBusy(true); setError('');
-    try {
-      const { data } = await authAPI.confirmRecovery(token);
+  useEffect(() => {
+    setError('');
+    setBusy(Boolean(token));
+    if (!token || isLoading) return;
+    let active = true;
+    // Reuse the request during StrictMode's effect replay: links are single use.
+    if (confirmation.current?.token !== token) {
+      confirmation.current = { token, request: authAPI.confirmRecovery(token) };
+    }
+    confirmation.current.request.then(({ data }) => {
+      if (!active) return;
       signIn(data);
       navigate('/', { replace: true });
-    } catch (err: any) {
+    }).catch((err: any) => {
+      if (!active) return;
       setError(err.response?.data?.error || 'Could not sign in. Reopen the link or request a new one.');
-    } finally { setBusy(false); }
-  }
+      setBusy(false);
+    });
+    return () => { active = false; };
+  }, [token, isLoading, signIn, navigate, attempt]);
 
   return <main className="auth-container"><section className="recovery-panel">
     <h1>Email sign-in</h1>
     {token ? <>
-      <p>Use this one-time link to sign in to the mailbox that requested it.</p>
-      <button className="btn-primary" disabled={busy} onClick={confirm}>Sign in to Numo</button>
+      {busy ? <p role="status">Signing you in to your mailbox…</p> :
+        <button className="btn-primary" onClick={() => {
+          confirmation.current = null; setError(''); setBusy(true); setAttempt(value => value + 1);
+        }}>Try sign-in again</button>}
     </> : <p>Open the full link from your recovery email or request a new one.</p>}
     {error && <p className="error-message" role="alert">{error}</p>}
     <Link to="/login">Back to phone sign-in</Link>

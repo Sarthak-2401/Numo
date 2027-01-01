@@ -77,7 +77,7 @@ test('recovery works during an SMS outage, hides unknown numbers, and rejects ex
   assert.deepEqual(known, unknown);
   assert.equal(outbox.at(-1).to, email);
   const expired = lastLink(email);
-  assert.deepEqual(await auth('recovery/request', { phone }), known);
+  assert.equal((await auth('recovery/request', { phone })).status, 429);
   assert.equal(outbox.length, count + 1);
   await pool.query("UPDATE numo_recovery_contacts SET link_expires_at = now() - interval '1 second' WHERE user_id=$1", [original.user.id]);
   assert.equal((await auth('recovery/confirm', { token: expired })).status, 400);
@@ -98,6 +98,30 @@ test('recovery works during an SMS outage, hides unknown numbers, and rejects ex
   assert.equal((await settings(original.token)).status, 200);
   const ended = jwt.sign({ userId: original.user.id, phone, email: original.user.email }, process.env.JWT_SECRET, { expiresIn: -1 });
   assert.equal((await settings(ended)).status, 401);
+});
+
+test('failed recovery delivery reports failure, preserves the previous link, and allows immediate retry', async t => {
+  await pool.query('DELETE FROM numo_auth_limits');
+  const phone = '+15550101006';
+  const email = 'delivery@example.test';
+  const proof = await phoneStep(phone);
+  const original = (await enroll(proof.enrollmentToken, email)).data;
+  assert.equal((await auth('recovery/request', { phone })).status, 200);
+  const previous = lastLink(email);
+  await pool.query('DELETE FROM numo_auth_limits');
+  const failing = t.mock.method(mailer, 'sendAccountEmail', async () => { throw new Error('Test relay outage'); });
+  assert.equal((await auth('recovery/request', { phone })).status, 503);
+  const recovered = await auth('recovery/confirm', { token: previous });
+  assert.equal(recovered.status, 200);
+  assert.equal(recovered.data.user.id, original.user.id);
+  failing.mock.restore();
+  assert.equal((await auth('recovery/request', { phone })).status, 200);
+  const fresh = await auth('recovery/confirm', { token: lastLink(email) });
+  assert.equal(fresh.status, 200);
+  assert.equal((await settings(fresh.data.token)).status, 200);
+  // Rate limiting applies to unknown accounts too, and never pretends a resend succeeded.
+  assert.equal((await auth('recovery/request', { phone: '+15550101998' })).status, 200);
+  assert.equal((await auth('recovery/request', { phone: '+15550101998' })).status, 429);
 });
 
 test('pre-existing users enroll once after phone verification and keep their mailbox', async () => {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 
 import api from '../services/api';
 
@@ -75,12 +75,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return () => { window.clearTimeout(timer); window.removeEventListener('focus', expire); };
   }, [token]);
 
-  const signIn = (session: { token: string; user: User }) => {
+  const signIn = useCallback((session: { token: string; user: User }) => {
     localStorage.setItem('numo_user', JSON.stringify(session.user));
     localStorage.setItem('numo_token', session.token);
     setUser(session.user);
     setToken(session.token);
-  };
+  }, []);
 
   const handleSetUser = (newUser: User) => {
     setUser(newUser);

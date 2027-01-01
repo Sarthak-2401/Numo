@@ -4,8 +4,11 @@ import type { MailFile } from './attachments';
 
 dotenv.config();
 
+const accountTimeouts = { connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000 };
+
 function gmailTransport(user: string, pass: string) {
-  return nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
+  return nodemailer.createTransport({ service: 'gmail', auth: { user, pass },
+    ...accountTimeouts });
 }
 
 export async function sendAccountEmail(to: string, subject: string, text: string) {
@@ -14,10 +17,27 @@ export async function sendAccountEmail(to: string, subject: string, text: string
   const testHost = process.env.NODE_ENV === 'development' && process.env.RECOVERY_TEST_SMTP_HOST;
   if (!testHost && (!user || !pass)) throw new Error('Account email delivery is not configured.');
   const transport = testHost
-    ? nodemailer.createTransport({ host: testHost, port: 1025, secure: false })
+    ? nodemailer.createTransport({ host: testHost, port: 1025, secure: false, ...accountTimeouts })
     : gmailTransport(user!, pass!);
-  const result = await transport.sendMail({ from: testHost ? 'Numo <accounts@numo.test>' : user, to, subject, text });
-  if (!result.accepted.length) throw new Error('Account email was rejected.');
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await transport.sendMail({ from: testHost ? 'Numo <accounts@numo.test>' : user, to, subject, text });
+        if (!result.accepted.length) throw new Error('Account email was rejected.');
+        return;
+      } catch (error) {
+        const failure = error as { code?: string; responseCode?: number };
+        const temporary = (failure.responseCode !== undefined && failure.responseCode >= 400 && failure.responseCode < 500)
+          || ['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EDNS', 'ESOCKET', 'EAI_AGAIN'].includes(failure.code || '');
+        if (!temporary || attempt >= 1) throw error;
+        // A repeated message contains the same code/link, so a transient disconnect
+        // after SMTP acceptance cannot create conflicting recovery credentials.
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+    }
+  } finally {
+    transport.close();
+  }
 }
 
 export const sendExternalEmail = async (

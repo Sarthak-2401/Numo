@@ -71,9 +71,13 @@ Compose initializes PostgreSQL on first startup and keeps mailbox data in a name
 
 New users verify their phone number and an external recovery email before Numo creates their mailbox. Double-check the address before confirming the email code. Once confirmed, the recovery address is permanent. Accounts created in earlier versions enroll once at their next sign-in after verifying their phone. Their existing mail and original session expiry are preserved.
 
-If SMS is unavailable, enter your registered phone number and choose **Sign in with recovery email**. Open the email and select **Sign in to Numo**. Each link works once and expires in 15 minutes. Requesting a new link after the cooldown replaces the previous one. This option works once the account has a verified recovery address.
+If SMS is unavailable, enter your registered phone number and choose **Sign in with recovery email**. Open the link in the email to sign in automatically and go straight to your conversations. Each link works once and expires in 15 minutes. Wait 60 seconds between requests; at most five requests are allowed per hour. A successfully delivered replacement invalidates the previous link. Failed sends show an error and preserve the previous link; you can retry immediately, subject to the hourly limit. This option works once the account has a verified recovery address.
 
 For real email delivery, set `EXTERNAL_SMTP_USER` to your Gmail address and `EXTERNAL_SMTP_PASS` to its Google app password in the root `.env`. Leave `RECOVERY_TEST_SMTP_HOST` empty. Set `APP_PUBLIC_URL` to the Numo **web address** recipients can open, such as `http://localhost:3000` on the same PC or your public HTTPS web address. Apply the settings with `docker compose up --build -d`.
+
+For Vite development, explicitly set `APP_PUBLIC_URL=http://localhost:5173` instead. The recovery URL must point at the full Numo app, where `/recover` serves `index.html`, with access to its API. The standalone portfolio demo cannot sign in to real accounts.
+
+Recovery regression checks run with `npm --prefix backend test`, using an isolated database and captured messages. The mailer tests use a local SMTP server and never send external email. For the browser check, install Playwright in your test environment (or set `PLAYWRIGHT_MODULE` to its module path), have Microsoft Edge available, and run `npm --prefix backend run test:recovery:browser`. Use `BROWSER_CHANNEL=chrome` to test with Chrome instead. This starts its own Vite server on port 5188 and tests automatic sign-in, refresh persistence, invalid links, and a failed network request followed by retry against the isolated API.
 
 ## Yana, the local AI assistant
 
