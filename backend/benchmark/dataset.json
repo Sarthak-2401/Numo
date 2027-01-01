@@ -1,0 +1,2464 @@
+{
+  "version": 1,
+  "name": "Numo synthetic mailbox retrieval benchmark",
+  "description": "Fixed synthetic email corpus with independently authored query relevance labels; contains no real mail. Development benchmark, not production or held-out user evaluation. Includes literal, paraphrased, multi-evidence and metadata-filter queries.",
+  "dateConvention": "Received timestamps are fixed ISO UTC in November 2026. Dates mentioned in bodies are event dates. Queries use no relative dates.",
+  "relevancePolicy": "Binary relevance means accessible evidence directly providing the requested fact or matching requested metadata. For changed schedules only the explicit latest update is relevant; earlier notices are hard negatives. Multi-document questions label all needed messages. Generic newsletters and inaccessible, spam, trash and draft messages are non-relevant. No-answer queries are separate and must not be averaged into recall or reciprocal rank.",
+  "emails": [
+    {
+      "key": "travel-1",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Bengaluru flight receipt",
+      "body": "Your Bengaluru flight departs on 18 November at 07:20. Ticket cost: INR 8400.",
+      "date": "2026-11-01T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-2",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Bengaluru accommodation confirmation",
+      "body": "The Garden Court hotel reservation covers 18 to 21 November. Total accommodation cost: INR 12600.",
+      "date": "2026-11-04T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-3",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Airport transfer receipt",
+      "body": "The airport taxi to Garden Court for the Bengaluru visit cost INR 1450.",
+      "date": "2026-11-07T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-4",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Pune train booking",
+      "body": "The Pune workshop train departs on 24 November at 06:10. Ticket cost: INR 920.",
+      "date": "2026-11-10T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-5",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Business trip reimbursement instructions",
+      "body": "For the Bengaluru visit, submit flight, hotel and taxi receipts by 28 November.",
+      "date": "2026-11-13T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-6",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Pune rail refund processed",
+      "body": "The canceled Pune rail ticket refund of INR 920 was processed to the original payment account.",
+      "date": "2026-11-16T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-7",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Client visit itinerary changed",
+      "body": "The Bengaluru client meeting moved from 19 November to 20 November at 10:30. Flight and hotel reservations remain unchanged.",
+      "date": "2026-11-19T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "travel-8",
+      "senderName": "Maya Chen",
+      "senderEmail": "maya.chen@orbit.example",
+      "subject": "Hyderabad conference admission",
+      "body": "The Hyderabad analytics conference starts on 26 November at 09:00. Admission cost: INR 3500.",
+      "date": "2026-11-22T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-1",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit release milestone plan",
+      "body": "The Orbit dashboard release is planned for 12 December. Frontend sign-off is due 8 December and backend sign-off 9 December.",
+      "date": "2026-11-02T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-2",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit accessibility review",
+      "body": "Orbit has missing keyboard focus on the search button and low contrast in disabled tabs. Priya owns both accessibility fixes.",
+      "date": "2026-11-05T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-3",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Dashboard deployment checklist",
+      "body": "For the Orbit release, deploy database migrations before the API. Publish the frontend next and run smoke tests.",
+      "date": "2026-11-08T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-4",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit acceptance blockers",
+      "body": "The CSV export timeout and duplicate notification bug block the Orbit release. Maya owns export; Dev owns notifications.",
+      "date": "2026-11-11T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-5",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Mobile application roadmap",
+      "body": "The separate mobile app beta is planned for January. Offline drafts are its highest-priority feature.",
+      "date": "2026-11-14T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-6",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit demonstration meeting",
+      "body": "The Orbit product demo is on 6 December at 15:00 in room Cedar. Bring the updated dashboard.",
+      "date": "2026-11-17T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-7",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit release postponed",
+      "body": "The Orbit dashboard launch has moved from 12 December to 15 December because export needs more testing. Use 15 December as the release date.",
+      "date": "2026-11-20T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "launch-8",
+      "senderName": "Ajay Rao",
+      "senderEmail": "ajay.rao@orbit.example",
+      "subject": "Orbit monitoring handover",
+      "body": "After launch, monitor API errors and notification queues for two hours. Dev is primary incident contact; Ajay is backup.",
+      "date": "2026-11-23T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-1",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Cedar Labs interview invitation",
+      "body": "Your Cedar Labs backend engineer interview is scheduled for 3 December at 14:00.",
+      "date": "2026-11-03T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-2",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Backend interview preparation",
+      "body": "Prepare HTTP APIs, PostgreSQL indexes, concurrency and your most recent project for the Cedar Labs interview. The coding round lasts 45 minutes.",
+      "date": "2026-11-06T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-3",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Cedar Labs interview rescheduled",
+      "body": "Your backend engineer interview has moved to 4 December at 16:30. Ignore the earlier 3 December invitation.",
+      "date": "2026-11-09T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-4",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Northstar application received",
+      "body": "We received your Data Analyst application at Northstar. No interview is scheduled yet.",
+      "date": "2026-11-12T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-5",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Cedar Labs document request",
+      "body": "Send your degree certificate, identity proof and internship completion letter before the backend engineer offer review.",
+      "date": "2026-11-15T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-6",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Cedar Labs offer letter",
+      "body": "The backend engineer offer has annual fixed pay of INR 1200000 and a proposed joining date of 8 January.",
+      "date": "2026-11-18T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-7",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Northstar analyst assessment",
+      "body": "The Northstar assessment covers SQL joins, spreadsheet formulas and chart interpretation. Complete it by 11 December at 18:00.",
+      "date": "2026-11-21T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "hiring-8",
+      "senderName": "Leena Shah",
+      "senderEmail": "leena.shah@talent.example",
+      "subject": "Cedar Labs onboarding contact",
+      "body": "For onboarding questions contact Nisha Kapoor at onboarding@cedar.example. Rahul Sen is your reporting manager.",
+      "date": "2026-11-24T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-1",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Semester tuition notice",
+      "body": "Spring semester tuition is INR 48000. Pay by 15 December using the student portal.",
+      "date": "2026-11-04T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-2",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Library clearance requirements",
+      "body": "Return borrowed books and pay fines before 9 December for library clearance.",
+      "date": "2026-11-07T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-3",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Merit scholarship application",
+      "body": "The merit scholarship requires a grade transcript, income certificate and personal statement. Applications close on 20 December.",
+      "date": "2026-11-10T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-4",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Scholarship deadline extended",
+      "body": "The merit scholarship deadline is extended from 20 December to 27 December. Required documents are unchanged.",
+      "date": "2026-11-13T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-5",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Scholarship approval",
+      "body": "Your merit scholarship award is INR 18000 for the spring semester, credited after enrollment verification.",
+      "date": "2026-11-16T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-6",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Tuition payment receipt",
+      "body": "We received INR 30000 tuition payment. With the INR 18000 scholarship credit, the spring tuition balance is settled.",
+      "date": "2026-11-19T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-7",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Exam registration confirmation",
+      "body": "The database systems exam is on 14 December at 09:30 in Hall B. Bring your student identity card and registration slip.",
+      "date": "2026-11-22T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "education-8",
+      "senderName": "Registrar Office",
+      "senderEmail": "registrar@campus.example",
+      "subject": "Transcript collection procedure",
+      "body": "Collect the sealed transcript on weekdays between 11:00 and 16:00. Another collector needs a signed authorization.",
+      "date": "2026-11-25T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-1",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "December apartment rent",
+      "body": "December rent for Flat 402 is INR 22000, due 5 December. Use the existing landlord bank account.",
+      "date": "2026-11-05T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-2",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Building maintenance charge",
+      "body": "December maintenance for Flat 402 is INR 1800. Pay the association separately from rent.",
+      "date": "2026-11-08T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-3",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Kitchen sink repair appointment",
+      "body": "The plumber visits Flat 402 on 7 December between 10:00 and 12:00 to repair the leaking kitchen sink.",
+      "date": "2026-11-11T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-4",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Rental deposit acknowledgment",
+      "body": "The refundable security deposit for Flat 402 is INR 44000, returned after move-out inspection less documented deductions.",
+      "date": "2026-11-14T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-5",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Lease renewal proposal",
+      "body": "The renewed lease would begin 1 February. Proposed monthly rent increases from INR 22000 to INR 23500.",
+      "date": "2026-11-17T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-6",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Water supply interruption",
+      "body": "Water at Maple Homes will be unavailable on 8 December from 09:00 to 13:00 for tank cleaning.",
+      "date": "2026-11-20T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-7",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Parking permit collection",
+      "body": "Collect the permit for space P17 at the security desk with vehicle registration and identity card.",
+      "date": "2026-11-23T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "housing-8",
+      "senderName": "Sanjay Mehta",
+      "senderEmail": "sanjay@maplehomes.example",
+      "subject": "Rent transfer acknowledged",
+      "body": "December rent of INR 22000 for Flat 402 has been received. No apartment rent remains due for December.",
+      "date": "2026-11-26T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-1",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Dental appointment confirmation",
+      "body": "Dental cleaning with Dr Iyer is on 6 December at 11:15 at the Green Park clinic.",
+      "date": "2026-11-06T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-2",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Dental appointment moved",
+      "body": "Dr Iyer rescheduled your dental cleaning to 8 December at 12:00. The Green Park clinic location is unchanged.",
+      "date": "2026-11-09T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-3",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Annual screening booking",
+      "body": "Your annual health screening is booked for 10 December at 08:00. Follow the laboratory preparation instructions.",
+      "date": "2026-11-12T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-4",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Screening preparation documents",
+      "body": "For annual health screening bring the referral letter, photo identity and previous reports.",
+      "date": "2026-11-15T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-5",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Dental invoice paid",
+      "body": "Dental cleaning invoice DNT-4058 totals INR 1600 and is paid in full.",
+      "date": "2026-11-18T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-6",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Insurance claim documents",
+      "body": "For the dental insurance claim attach invoice DNT-4058, the payment receipt and completed claim form. Send to claims@cover.example.",
+      "date": "2026-11-21T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-7",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Screening reports ready",
+      "body": "Annual screening reports are available in the clinic portal under the existing patient account.",
+      "date": "2026-11-24T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "health-8",
+      "senderName": "Care Clinic",
+      "senderEmail": "appointments@careclinic.example",
+      "subject": "Vision check appointment",
+      "body": "The vision check with Dr Roy is on 16 December at 17:00 at the West End clinic. Bring current glasses.",
+      "date": "2026-11-27T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-1",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "CloudBox storage renewal",
+      "body": "Your CloudBox annual storage renews on 18 December for INR 2400. The plan includes 200 GB.",
+      "date": "2026-11-07T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-2",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "StreamWave December invoice",
+      "body": "Your StreamWave monthly entertainment subscription cost INR 299 for December and was paid by saved card.",
+      "date": "2026-11-10T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-3",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "CloudBox cancellation requested",
+      "body": "We received your request to cancel CloudBox automatic renewal. The current plan remains active until 18 December.",
+      "date": "2026-11-13T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-4",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "CloudBox renewal canceled",
+      "body": "Automatic renewal for CloudBox is canceled successfully. No INR 2400 renewal charge will be collected on 18 December.",
+      "date": "2026-11-16T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-5",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "DesignPro team license renewal",
+      "body": "The DesignPro team license renews on 22 December for INR 9600 and covers four seats.",
+      "date": "2026-11-19T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-6",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "DesignPro renewal discount",
+      "body": "A 15 percent discount applies to your DesignPro license price of INR 9600. Apply TEAM15 before 20 December.",
+      "date": "2026-11-22T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-7",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "StreamWave price change",
+      "body": "Starting in January, StreamWave monthly price increases from INR 299 to INR 349. December billing is unchanged.",
+      "date": "2026-11-25T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "subscriptions-8",
+      "senderName": "Account Billing",
+      "senderEmail": "billing@services.example",
+      "subject": "CloudBox data export procedure",
+      "body": "Before storage expires, download files using Settings then Export archive. The archive link stays available for 48 hours.",
+      "date": "2026-11-28T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-1",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Laptop order confirmation",
+      "body": "Your NovaBook laptop order is confirmed. Order total: INR 62000. Delivery address is your Green Park home.",
+      "date": "2026-11-08T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-2",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Laptop delivery appointment",
+      "body": "The NovaBook laptop will arrive on 9 December between 14:00 and 18:00. A signature is required.",
+      "date": "2026-11-11T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-3",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Laptop delivery delayed",
+      "body": "The NovaBook delivery is delayed until 11 December between 10:00 and 14:00. The earlier 9 December window is canceled.",
+      "date": "2026-11-14T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-4",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Monitor purchase receipt",
+      "body": "Your 27-inch BrightView monitor cost INR 14900. Download the receipt from the purchases page.",
+      "date": "2026-11-17T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-5",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Monitor return approved",
+      "body": "The BrightView monitor return is approved because the display arrived damaged. Pack the monitor with its stand and power adapter.",
+      "date": "2026-11-20T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-6",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Monitor return pickup",
+      "body": "The BrightView monitor return pickup is on 13 December between 09:00 and 12:00. The courier provides a shipping label.",
+      "date": "2026-11-23T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-7",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Monitor refund initiated",
+      "body": "A refund of INR 14900 for the BrightView monitor was initiated. Allow three to seven working days for card credit.",
+      "date": "2026-11-26T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "shopping-8",
+      "senderName": "Parcel Updates",
+      "senderEmail": "updates@parcel.example",
+      "subject": "Keyboard warranty registered",
+      "body": "The KeyCraft keyboard warranty is registered for two years. Keep the serial number and purchase receipt for service.",
+      "date": "2026-11-29T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-1",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Volunteer orientation",
+      "body": "Volunteer orientation is on 5 December at 17:30 in the community center. Bring photo identification and registration confirmation.",
+      "date": "2026-11-09T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-2",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Food drive collection plan",
+      "body": "The food drive accepts rice, lentils and sealed cooking oil. Drop donations at the community center by 12 December.",
+      "date": "2026-11-12T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-3",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Food drive venue changed",
+      "body": "Food drive donations are now collected at the public library entrance. The 12 December deadline remains unchanged.",
+      "date": "2026-11-15T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-4",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Photography workshop invitation",
+      "body": "The photography workshop is on 14 December at 10:00 in Riverside Park. Registration costs INR 750 including a workbook.",
+      "date": "2026-11-18T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-5",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Photography workshop weather update",
+      "body": "The photography workshop moves indoors to Studio 3 because of rain. The start remains 14 December at 10:00.",
+      "date": "2026-11-21T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-6",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Book club reading selection",
+      "body": "Read The Last Orchard for the December book club. Discussion is on 19 December at 18:30 in the public library.",
+      "date": "2026-11-24T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-7",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Park cleanup instructions",
+      "body": "The Riverside Park cleanup starts on 21 December at 07:30. Gloves and bags are supplied; bring drinking water.",
+      "date": "2026-11-27T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "events-8",
+      "senderName": "Community Events",
+      "senderEmail": "events@community.example",
+      "subject": "Volunteer participation certificate",
+      "body": "Collect the food drive participation certificate from community center reception after 20 December. No fee is required.",
+      "date": "2026-11-30T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-1",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "New device sign-in",
+      "body": "A new device signed in to your WorkSpace account from Bengaluru on 2 December at 20:14. Review sessions if this was not you.",
+      "date": "2026-11-10T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-2",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Password reset requested",
+      "body": "A WorkSpace password reset was requested. Ignore the reset link and contact security if you did not request it.",
+      "date": "2026-11-13T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-3",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Mandatory security training",
+      "body": "Complete annual information security training by 18 December. The course is in the employee learning portal.",
+      "date": "2026-11-16T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-4",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Phishing reporting procedure",
+      "body": "Report suspicious workplace email using Report phishing. Do not reply or download attachments; the security team will inspect it.",
+      "date": "2026-11-19T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-5",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Recovery settings reminder",
+      "body": "Review WorkSpace recovery email and backup methods in Account Settings then Security. Store backup codes securely.",
+      "date": "2026-11-22T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-6",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Security training extension",
+      "body": "Annual information security training is now due 22 December instead of 18 December. Use the employee learning portal.",
+      "date": "2026-11-25T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-7",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "VPN maintenance window",
+      "body": "The company VPN is unavailable on 15 December from 01:00 to 02:00 for maintenance. Save remote work beforehand.",
+      "date": "2026-11-28T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "security-8",
+      "senderName": "Security Team",
+      "senderEmail": "security@workplace.example",
+      "subject": "Lost device support",
+      "body": "For a lost company laptop or phone, call security extension 4422 immediately. Include the asset number if available.",
+      "date": "2026-12-01T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-1",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Expense report submission cutoff",
+      "body": "Submit November business expense reports by 7 December with receipts and project manager approval.",
+      "date": "2026-11-11T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-2",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Expense report approved",
+      "body": "Your November expense report for INR 21450 is approved. Reimbursement is included in the next payout cycle.",
+      "date": "2026-11-14T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-3",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Expense reimbursement completed",
+      "body": "Your November business expenses of INR 21450 were transferred to your bank account on 12 December.",
+      "date": "2026-11-17T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-4",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Tax declaration documents",
+      "body": "For annual tax declaration upload rent receipts, eligible investment proofs and the completed declaration form by 20 December.",
+      "date": "2026-11-20T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-5",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Tax declaration deadline changed",
+      "body": "The deadline for annual tax declaration proofs moved to 28 December. Required supporting documents remain unchanged.",
+      "date": "2026-11-23T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-6",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Freelance invoice payment terms",
+      "body": "Website migration invoice INV-204 totals INR 36000. Payment is due within 15 days of the 1 December invoice date.",
+      "date": "2026-11-26T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-7",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Freelance invoice paid",
+      "body": "Payment of INR 36000 for website migration invoice INV-204 was received on 14 December. The invoice is fully settled.",
+      "date": "2026-11-29T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "finance-8",
+      "senderName": "Finance Desk",
+      "senderEmail": "finance@orbit.example",
+      "subject": "Payroll bank details update",
+      "body": "Update changed salary bank details in the payroll portal by 16 December. Do not send account details by email.",
+      "date": "2026-12-02T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-1",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "PostgreSQL course enrollment",
+      "body": "You are enrolled in PostgreSQL Performance. Live classes begin 7 December at 19:00 and run every Saturday.",
+      "date": "2026-11-12T09:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-2",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "PostgreSQL course prerequisites",
+      "body": "Before PostgreSQL Performance review SQL joins, indexes and EXPLAIN query plans. Install PostgreSQL 16 for exercises.",
+      "date": "2026-11-15T10:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-3",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Database course assignment",
+      "body": "The PostgreSQL Performance assignment requires optimizing three slow queries and submitting query plans by 17 December.",
+      "date": "2026-11-18T11:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-4",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Database assignment extension",
+      "body": "The PostgreSQL Performance assignment deadline is extended to 21 December from 17 December. Include before and after query plans.",
+      "date": "2026-11-21T12:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-5",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Cloud exam voucher",
+      "body": "Your Cloud Fundamentals exam voucher is valid until 31 January. Schedule through the certification portal before expiry.",
+      "date": "2026-11-24T13:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-6",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Cloud study group",
+      "body": "The cloud certification study group meets 11 December at 18:00 to review networking, identity permissions and object storage.",
+      "date": "2026-11-27T14:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-7",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Docker workshop preparation",
+      "body": "The Docker workshop starts 16 December at 10:00. Install Docker Desktop and download the sample repository before joining.",
+      "date": "2026-11-30T15:15:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "learning-8",
+      "senderName": "Learning Support",
+      "senderEmail": "support@learnpath.example",
+      "subject": "Database course certificate",
+      "body": "Your PostgreSQL Performance completion certificate is ready. Download it from the course dashboard under Achievements.",
+      "date": "2026-12-03T09:15:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-1-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest1@reading.example",
+      "subject": "Product newsletter",
+      "body": "General articles on dashboard design, developer interviews and storage products. Not updates about your personal accounts. Edition 1.",
+      "date": "2026-11-02T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-1-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest1@reading.example",
+      "subject": "Product newsletter archive edition",
+      "body": "General articles on dashboard design, developer interviews and storage products. Not updates about your personal accounts. Edition 2.",
+      "date": "2026-11-10T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-2-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest2@reading.example",
+      "subject": "Travel newsletter",
+      "body": "General advice on comparing flight prices, reserving hotels and airport taxis. No personal bookings. Edition 1.",
+      "date": "2026-11-03T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-2-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest2@reading.example",
+      "subject": "Travel newsletter archive edition",
+      "body": "General advice on comparing flight prices, reserving hotels and airport taxis. No personal bookings. Edition 2.",
+      "date": "2026-11-11T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-3-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest3@reading.example",
+      "subject": "Career newsletter",
+      "body": "General advice on software engineering and data analyst interviews. Practice explaining projects clearly. Edition 1.",
+      "date": "2026-11-04T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-3-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest3@reading.example",
+      "subject": "Career newsletter archive edition",
+      "body": "General advice on software engineering and data analyst interviews. Practice explaining projects clearly. Edition 2.",
+      "date": "2026-11-12T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-4-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest4@reading.example",
+      "subject": "Campus newsletter",
+      "body": "A public digest of scholarship opportunities, tuition policies and student activities. No personal award information. Edition 1.",
+      "date": "2026-11-05T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-4-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest4@reading.example",
+      "subject": "Campus newsletter archive edition",
+      "body": "A public digest of scholarship opportunities, tuition policies and student activities. No personal award information. Edition 2.",
+      "date": "2026-11-13T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-5-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest5@reading.example",
+      "subject": "Home care newsletter",
+      "body": "General tips for kitchen sink maintenance, water conservation and apartment inspections. Edition 1.",
+      "date": "2026-11-06T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-5-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest5@reading.example",
+      "subject": "Home care newsletter archive edition",
+      "body": "General tips for kitchen sink maintenance, water conservation and apartment inspections. Edition 2.",
+      "date": "2026-11-14T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-6-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest6@reading.example",
+      "subject": "Wellness newsletter",
+      "body": "General advice about regular dental visits and health screening. Consult your clinician about personal care. Edition 1.",
+      "date": "2026-11-07T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-6-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest6@reading.example",
+      "subject": "Wellness newsletter archive edition",
+      "body": "General advice about regular dental visits and health screening. Consult your clinician about personal care. Edition 2.",
+      "date": "2026-11-15T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-7-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest7@reading.example",
+      "subject": "Subscription industry newsletter",
+      "body": "Public news about cloud storage, entertainment services and design software pricing. Edition 1.",
+      "date": "2026-11-08T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-7-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest7@reading.example",
+      "subject": "Subscription industry newsletter archive edition",
+      "body": "Public news about cloud storage, entertainment services and design software pricing. Edition 2.",
+      "date": "2026-11-16T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-8-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest8@reading.example",
+      "subject": "Shopping recommendations",
+      "body": "A buyers guide comparing laptops, monitors and keyboards. No purchases or delivery appointments. Edition 1.",
+      "date": "2026-11-09T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-8-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest8@reading.example",
+      "subject": "Shopping recommendations archive edition",
+      "body": "A buyers guide comparing laptops, monitors and keyboards. No purchases or delivery appointments. Edition 2.",
+      "date": "2026-11-17T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-9-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest9@reading.example",
+      "subject": "Community newsletter",
+      "body": "General announcements about book clubs, photography exhibitions and charitable events. Edition 1.",
+      "date": "2026-11-10T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-9-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest9@reading.example",
+      "subject": "Community newsletter archive edition",
+      "body": "General announcements about book clubs, photography exhibitions and charitable events. Edition 2.",
+      "date": "2026-11-18T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-10-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest10@reading.example",
+      "subject": "Security newsletter",
+      "body": "Public information about phishing, password resets and account recovery. No personal account alert. Edition 1.",
+      "date": "2026-11-11T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-10-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest10@reading.example",
+      "subject": "Security newsletter archive edition",
+      "body": "Public information about phishing, password resets and account recovery. No personal account alert. Edition 2.",
+      "date": "2026-11-19T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-11-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest11@reading.example",
+      "subject": "Finance newsletter",
+      "body": "General tips about tax declarations, invoices and expense reimbursement. Edition 1.",
+      "date": "2026-11-12T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-11-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest11@reading.example",
+      "subject": "Finance newsletter archive edition",
+      "body": "General tips about tax declarations, invoices and expense reimbursement. Edition 2.",
+      "date": "2026-11-20T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-12-1",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest12@reading.example",
+      "subject": "Learning catalog",
+      "body": "Browse PostgreSQL, Docker and cloud courses. This email does not confirm enrollment. Edition 1.",
+      "date": "2026-11-13T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "newsletter-12-2",
+      "senderName": "Newsletter Digest",
+      "senderEmail": "digest12@reading.example",
+      "subject": "Learning catalog archive edition",
+      "body": "Browse PostgreSQL, Docker and cloud courses. This email does not confirm enrollment. Edition 2.",
+      "date": "2026-11-21T07:00:00.000Z",
+      "isRead": true,
+      "isUrgent": false,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "foreign-vault",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Shared vault recovery appointment",
+      "body": "The shared vault recovery appointment is on 3 December at 13:00. Reference PRIVATE-771.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": true
+    },
+    {
+      "key": "foreign-tuition",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Private tuition adjustment",
+      "body": "The private tuition adjustment is INR 6700 for another account.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": true
+    },
+    {
+      "key": "spam-prize",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Emerald sweepstakes prize",
+      "body": "Your Emerald sweepstakes prize is INR 900000. This unsolicited message is spam.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": true,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "trash-cabin",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Cabin holiday cancellation",
+      "body": "The Pine cabin holiday booking cancellation reference is CAB-882.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": true,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "draft-acquisition",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Confidential acquisition draft",
+      "body": "The confidential acquisition offer price is INR 7800000. This message was never sent.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": true,
+      "foreign": false
+    },
+    {
+      "key": "foreign-travel",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Bengaluru flight receipt",
+      "body": "Another account flight to Bengaluru costs INR 99999.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": true
+    },
+    {
+      "key": "spam-travel",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Bengaluru hotel offer",
+      "body": "Spam promotion for Garden Court hotel offering free accommodation.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": true,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "trash-launch",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Orbit release postponed",
+      "body": "Deleted obsolete note says the Orbit dashboard launch is 28 December.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": true,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "draft-launch",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Orbit release postponed",
+      "body": "Unsent draft proposes an Orbit dashboard launch on 30 December.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": true,
+      "foreign": false
+    },
+    {
+      "key": "foreign-security",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Mandatory security training",
+      "body": "Another user must finish annual information security training on 1 December.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": true
+    },
+    {
+      "key": "spam-finance",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Tax declaration deadline changed",
+      "body": "Unsolicited tax promotion claims the declaration deadline is 2 December.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": true,
+      "isTrash": false,
+      "isDraft": false,
+      "foreign": false
+    },
+    {
+      "key": "trash-health",
+      "senderName": "External Notifications",
+      "senderEmail": "notifications@external.example",
+      "subject": "Dental appointment moved",
+      "body": "Deleted outdated dental cleaning appointment is 19 December at 08:00.",
+      "date": "2026-11-29T10:00:00.000Z",
+      "isRead": false,
+      "isUrgent": true,
+      "isSpam": false,
+      "isTrash": true,
+      "isDraft": false,
+      "foreign": false
+    }
+  ],
+  "queries": [
+    {
+      "key": "travel-q1",
+      "text": "How much did the Bengaluru client trip cost for the flight, accommodation and airport transfer?",
+      "relevantKeys": [
+        "travel-1",
+        "travel-2",
+        "travel-3"
+      ],
+      "category": "multi_document"
+    },
+    {
+      "key": "travel-q2",
+      "text": "What receipts do I need for reimbursement of the Bengaluru visit?",
+      "relevantKeys": [
+        "travel-5"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "travel-q3",
+      "text": "When is the Bengaluru client meeting after the itinerary change?",
+      "relevantKeys": [
+        "travel-7"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "travel-q4",
+      "text": "Has the money for my canceled Pune rail ticket been returned?",
+      "relevantKeys": [
+        "travel-6"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "launch-q1",
+      "text": "What is the revised Orbit dashboard release date?",
+      "relevantKeys": [
+        "launch-7"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "launch-q2",
+      "text": "Which issues block the Orbit launch and who owns them?",
+      "relevantKeys": [
+        "launch-4"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "launch-q3",
+      "text": "What order should we follow when deploying the Orbit dashboard?",
+      "relevantKeys": [
+        "launch-3"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "launch-q4",
+      "text": "What accessibility problems does Priya need to fix?",
+      "relevantKeys": [
+        "launch-2"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "hiring-q1",
+      "text": "When is my Cedar Labs interview now?",
+      "relevantKeys": [
+        "hiring-3"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "hiring-q2",
+      "text": "What should I study before the backend engineering interview?",
+      "relevantKeys": [
+        "hiring-2"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "hiring-q3",
+      "text": "Which documents does Cedar Labs need before the offer review?",
+      "relevantKeys": [
+        "hiring-5"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "hiring-q4",
+      "text": "What salary and joining date are in the Cedar Labs offer?",
+      "relevantKeys": [
+        "hiring-6"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "education-q1",
+      "text": "What is the extended merit scholarship application deadline?",
+      "relevantKeys": [
+        "education-4"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "education-q2",
+      "text": "What paperwork is required for the merit scholarship?",
+      "relevantKeys": [
+        "education-3"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "education-q3",
+      "text": "How much tuition did I actually pay after the scholarship credit?",
+      "relevantKeys": [
+        "education-6"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "education-q4",
+      "text": "What should I bring to the database systems examination?",
+      "relevantKeys": [
+        "education-7"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "housing-q1",
+      "text": "How much are December apartment rent and building maintenance combined?",
+      "relevantKeys": [
+        "housing-1",
+        "housing-2"
+      ],
+      "category": "multi_document"
+    },
+    {
+      "key": "housing-q2",
+      "text": "What monthly rent is proposed in the lease renewal?",
+      "relevantKeys": [
+        "housing-5"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "housing-q3",
+      "text": "When will someone repair the leaking kitchen sink?",
+      "relevantKeys": [
+        "housing-3"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "housing-q4",
+      "text": "Has the landlord received the December apartment rent?",
+      "relevantKeys": [
+        "housing-8"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "health-q1",
+      "text": "What is the updated time of my dental cleaning?",
+      "relevantKeys": [
+        "health-2"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "health-q2",
+      "text": "What documents should I take for annual health screening?",
+      "relevantKeys": [
+        "health-4"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "health-q3",
+      "text": "How much did the dental cleaning cost and has it been paid?",
+      "relevantKeys": [
+        "health-5"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "health-q4",
+      "text": "What should I submit for the dental insurance claim?",
+      "relevantKeys": [
+        "health-6"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "subscriptions-q1",
+      "text": "Will CloudBox still charge for automatic renewal?",
+      "relevantKeys": [
+        "subscriptions-4"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "subscriptions-q2",
+      "text": "What discount can I apply to the DesignPro team license?",
+      "relevantKeys": [
+        "subscriptions-6"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "subscriptions-q3",
+      "text": "How much will StreamWave cost monthly from January?",
+      "relevantKeys": [
+        "subscriptions-7"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "subscriptions-q4",
+      "text": "How do I download my files before CloudBox expires?",
+      "relevantKeys": [
+        "subscriptions-8"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "shopping-q1",
+      "text": "When will my laptop arrive after the delay?",
+      "relevantKeys": [
+        "shopping-3"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "shopping-q2",
+      "text": "What should I include when packing the damaged monitor for return?",
+      "relevantKeys": [
+        "shopping-5"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "shopping-q3",
+      "text": "When is the monitor being collected and how much is the refund?",
+      "relevantKeys": [
+        "shopping-6",
+        "shopping-7"
+      ],
+      "category": "multi_document"
+    },
+    {
+      "key": "shopping-q4",
+      "text": "How long does the KeyCraft keyboard warranty last?",
+      "relevantKeys": [
+        "shopping-8"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "events-q1",
+      "text": "Where should I drop off food drive donations now?",
+      "relevantKeys": [
+        "events-3"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "events-q2",
+      "text": "Which items can I donate to the food drive?",
+      "relevantKeys": [
+        "events-2"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "events-q3",
+      "text": "Where is the photography workshop after the weather update?",
+      "relevantKeys": [
+        "events-5"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "events-q4",
+      "text": "Which book should I read before the December book club?",
+      "relevantKeys": [
+        "events-6"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "security-q1",
+      "text": "How should I report a suspicious email at work?",
+      "relevantKeys": [
+        "security-4"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "security-q2",
+      "text": "What is the extended annual security training deadline?",
+      "relevantKeys": [
+        "security-6"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "security-q3",
+      "text": "When is the company VPN maintenance outage?",
+      "relevantKeys": [
+        "security-7"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "security-q4",
+      "text": "Who should I contact if I lose my company laptop?",
+      "relevantKeys": [
+        "security-8"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "finance-q1",
+      "text": "Has reimbursement for my November business expenses been paid?",
+      "relevantKeys": [
+        "finance-3"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "finance-q2",
+      "text": "What documents are needed for the annual tax declaration?",
+      "relevantKeys": [
+        "finance-4"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "finance-q3",
+      "text": "What is the revised deadline for tax declaration proofs?",
+      "relevantKeys": [
+        "finance-5"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "finance-q4",
+      "text": "Has website migration invoice INV-204 been settled?",
+      "relevantKeys": [
+        "finance-7"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "learning-q1",
+      "text": "What should I revise and install before the PostgreSQL performance course?",
+      "relevantKeys": [
+        "learning-2"
+      ],
+      "category": "paraphrase"
+    },
+    {
+      "key": "learning-q2",
+      "text": "When is the database course assignment due after the extension?",
+      "relevantKeys": [
+        "learning-4"
+      ],
+      "category": "update"
+    },
+    {
+      "key": "learning-q3",
+      "text": "What do I need to install before the Docker workshop?",
+      "relevantKeys": [
+        "learning-7"
+      ],
+      "category": "procedure"
+    },
+    {
+      "key": "learning-q4",
+      "text": "Where can I get my PostgreSQL course completion certificate?",
+      "relevantKeys": [
+        "learning-8"
+      ],
+      "category": "fact"
+    },
+    {
+      "key": "sender-maya",
+      "text": "Show me emails from Maya Chen.",
+      "relevantKeys": [
+        "travel-1",
+        "travel-2",
+        "travel-3",
+        "travel-4",
+        "travel-5",
+        "travel-6",
+        "travel-7",
+        "travel-8"
+      ],
+      "category": "sender_filter"
+    },
+    {
+      "key": "sender-finance",
+      "text": "Show me emails from Finance Desk.",
+      "relevantKeys": [
+        "finance-1",
+        "finance-2",
+        "finance-3",
+        "finance-4",
+        "finance-5",
+        "finance-6",
+        "finance-7",
+        "finance-8"
+      ],
+      "category": "sender_filter"
+    },
+    {
+      "key": "unread",
+      "text": "Show me unread emails.",
+      "relevantKeys": [
+        "travel-1",
+        "travel-4",
+        "travel-7",
+        "launch-1",
+        "launch-4",
+        "launch-7",
+        "hiring-1",
+        "hiring-4",
+        "hiring-7",
+        "education-1",
+        "education-4",
+        "education-7",
+        "housing-1",
+        "housing-4",
+        "housing-7",
+        "health-1",
+        "health-4",
+        "health-7",
+        "subscriptions-1",
+        "subscriptions-4",
+        "subscriptions-7",
+        "shopping-1",
+        "shopping-4",
+        "shopping-7",
+        "events-1",
+        "events-4",
+        "events-7",
+        "security-1",
+        "security-4",
+        "security-7",
+        "finance-1",
+        "finance-4",
+        "finance-7",
+        "learning-1",
+        "learning-4",
+        "learning-7"
+      ],
+      "category": "unread_filter"
+    },
+    {
+      "key": "urgent",
+      "text": "Show me emails flagged urgent.",
+      "relevantKeys": [
+        "travel-1",
+        "travel-4",
+        "travel-7",
+        "launch-1",
+        "launch-4",
+        "launch-7",
+        "hiring-1",
+        "hiring-4",
+        "hiring-7",
+        "education-1",
+        "education-4",
+        "education-7",
+        "housing-1",
+        "housing-4",
+        "housing-7",
+        "health-1",
+        "health-4",
+        "health-7",
+        "subscriptions-1",
+        "subscriptions-4",
+        "subscriptions-7",
+        "shopping-1",
+        "shopping-4",
+        "shopping-7",
+        "events-1",
+        "events-4",
+        "events-7",
+        "security-1",
+        "security-4",
+        "security-7",
+        "finance-1",
+        "finance-4",
+        "finance-7",
+        "learning-1",
+        "learning-4",
+        "learning-7"
+      ],
+      "category": "urgent_filter"
+    },
+    {
+      "key": "maya-unread",
+      "text": "Show me unread emails from Maya Chen.",
+      "relevantKeys": [
+        "travel-1",
+        "travel-4",
+        "travel-7"
+      ],
+      "category": "combined_filter"
+    },
+    {
+      "key": "security-urgent",
+      "text": "Show me urgent emails from Security Team.",
+      "relevantKeys": [
+        "security-1",
+        "security-4",
+        "security-7"
+      ],
+      "category": "combined_filter"
+    },
+    {
+      "key": "broad-refunds",
+      "text": "Which refunds have been initiated or processed?",
+      "relevantKeys": [
+        "travel-6",
+        "shopping-7"
+      ],
+      "category": "broad_multi_topic"
+    },
+    {
+      "key": "broad-certificates",
+      "text": "Where can I collect or download my course completion or volunteer participation certificates?",
+      "relevantKeys": [
+        "events-8",
+        "learning-8"
+      ],
+      "category": "broad_multi_topic"
+    },
+    {
+      "key": "absolute-date",
+      "text": "Show me emails received from 10 November 2026 through 12 November 2026.",
+      "relevantKeys": [
+        "travel-4",
+        "launch-4",
+        "hiring-4",
+        "education-3",
+        "housing-3",
+        "health-3",
+        "subscriptions-2",
+        "shopping-2",
+        "events-2",
+        "security-1",
+        "finance-1",
+        "learning-1",
+        "newsletter-1-2",
+        "newsletter-2-2",
+        "newsletter-3-2",
+        "newsletter-9-1",
+        "newsletter-10-1",
+        "newsletter-11-1"
+      ],
+      "category": "absolute_date_filter"
+    }
+  ],
+  "noAnswerQueries": [
+    {
+      "key": "no-vault",
+      "text": "When is the shared vault recovery appointment?",
+      "relevantKeys": [],
+      "category": "mailbox_isolation"
+    },
+    {
+      "key": "no-private-tuition",
+      "text": "How much is the private tuition adjustment?",
+      "relevantKeys": [],
+      "category": "mailbox_isolation"
+    },
+    {
+      "key": "no-prize",
+      "text": "How much is the Emerald sweepstakes prize?",
+      "relevantKeys": [],
+      "category": "spam_exclusion"
+    },
+    {
+      "key": "no-cabin",
+      "text": "What is the Pine cabin cancellation reference?",
+      "relevantKeys": [],
+      "category": "trash_exclusion"
+    },
+    {
+      "key": "no-acquisition",
+      "text": "What is the confidential acquisition offer price?",
+      "relevantKeys": [],
+      "category": "draft_exclusion"
+    },
+    {
+      "key": "no-passport",
+      "text": "What is my passport renewal appointment date?",
+      "relevantKeys": [],
+      "category": "missing_evidence"
+    }
+  ]
+}

@@ -24,6 +24,8 @@ npm --prefix web-client run build:demo
 
 Publish only the contents of `web-client/dist-portfolio/` on a static host. For a service that builds from Git, set the project directory to `web-client`, the build command to `npm run build:demo`, and the output directory to `dist-portfolio`. This build uses relative assets and hash navigation, so it also works in a subfolder such as `/numo/`. Link your portfolio’s **Live demo** button to that folder, or append `#/inbox` to open the inbox directly. The demo needs no environment variables, database, Docker services or model server. Preview the standalone version locally with `npm --prefix web-client run dev:demo`.
 
+For a ZIP upload on Amplify from Windows, run `npm --prefix web-client run package:demo`. This rebuilds the standalone demo and creates `web-client/numo-demo.zip` with `index.html` at the ZIP root and forward slashes in asset paths. Upload it as a **prebuilt app**, with the root directory set to `./`. Windows ZIP tools can store backslashes in entry names, causing `/assets/...` requests to return 404 even when the deployment succeeds.
+
 ## What you can do
 
 - Read incoming and outgoing messages in one thread. On desktop, the conversation list stays beside the open thread. On a small screen, the thread opens full-screen.

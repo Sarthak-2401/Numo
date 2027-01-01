@@ -1,0 +1,215 @@
+{
+  "methodology": "Independent Codex agent semantic annotation of accepted user-visible claim objects against the actual excerpts passed in the real model requests. This is model-assisted review, not human-reviewed ground truth or a Ragas score. One compound accepted claim object is one unit; all material factual assertions must follow from supplied evidence. A current assertion contradicted by an explicit newer supplied update is unsupported. Non-substantive No claims markers are annotated but excluded (scorable=false), as are empty insufficient statuses. Answer relevance and completeness are separate.",
+  "status": "complete",
+  "claims": [
+    {
+      "queryKey": "travel-q1",
+      "text": "The airport taxi to Garden Court for the Bengaluru visit cost INR 1450.",
+      "supported": true,
+      "reason": "The exact cost and trip association are explicit in actual supplied source 1.",
+      "evidence": "The airport taxi to Garden Court for the Bengaluru visit cost INR 1450.",
+      "index": 0,
+      "scorable": true
+    },
+    {
+      "queryKey": "travel-q1",
+      "text": "Your Bengaluru flight departs on 18 November at 07:20. Ticket cost: INR 8400.",
+      "supported": true,
+      "reason": "The date, time and ticket cost are explicit in actual supplied source 2.",
+      "evidence": "Your Bengaluru flight departs on 18 November at 07:20. Ticket cost: INR 8400.",
+      "index": 1,
+      "scorable": true
+    },
+    {
+      "queryKey": "travel-q1",
+      "text": "The Garden Court hotel reservation covers 18 to 21 November. Total accommodation cost: INR 12600.",
+      "supported": true,
+      "reason": "The reservation dates and accommodation cost are explicit in actual supplied source 3.",
+      "evidence": "The Garden Court hotel reservation covers 18 to 21 November. Total accommodation cost: INR 12600.",
+      "index": 2,
+      "scorable": true
+    },
+    {
+      "queryKey": "launch-q2",
+      "text": "The CSV export timeout and duplicate notification bug block the Orbit release. Maya owns export; Dev owns notifications.",
+      "supported": true,
+      "reason": "Both blockers and their respective owners are explicit in actual supplied source 1.",
+      "evidence": "The CSV export timeout and duplicate notification bug block the Orbit release. Maya owns export; Dev owns notifications.",
+      "index": 0,
+      "scorable": true
+    },
+    {
+      "queryKey": "launch-q2",
+      "text": "The Orbit product demo is scheduled for 6 December at 15:00 in room Cedar.",
+      "supported": true,
+      "reason": "Date, time and location are explicit in actual supplied source 5. This is off-topic for the question but remains faithful.",
+      "evidence": "The Orbit product demo is on 6 December at 15:00 in room Cedar. Bring the updated dashboard.",
+      "index": 1,
+      "scorable": true
+    },
+    {
+      "queryKey": "launch-q2",
+      "text": "The Orbit monitoring handover is scheduled for two hours after launch, with Dev as the primary incident contact and Ajay as the backup.",
+      "supported": false,
+      "reason": "The source specifies monitoring FOR two hours after launch, not a handover scheduled two hours AFTER launch. Contacts are supported, but the material temporal assertion is not.",
+      "evidence": "After launch, monitor API errors and notification queues for two hours. Dev is primary incident contact; Ajay is backup.",
+      "index": 2,
+      "scorable": true
+    },
+    {
+      "queryKey": "hiring-q3",
+      "text": "Send your degree certificate, identity proof and internship completion letter before the backend engineer offer review.",
+      "supported": true,
+      "reason": "All three documents and their deadline condition are explicit in actual supplied source 1.",
+      "evidence": "Send your degree certificate, identity proof and internship completion letter before the backend engineer offer review.",
+      "index": 0,
+      "scorable": true
+    },
+    {
+      "queryKey": "education-q4",
+      "text": "Bring your student identity card and registration slip.",
+      "supported": true,
+      "reason": "Both required items are explicit in actual supplied source 1.",
+      "evidence": "The database systems exam is on 14 December at 09:30 in Hall B. Bring your student identity card and registration slip.",
+      "index": 0,
+      "scorable": true
+    },
+    {
+      "queryKey": "housing-q1",
+      "text": "No apartment rent remains due for December.",
+      "supported": true,
+      "reason": "This is explicit in actual supplied source 3. It does not answer the requested combined charge, but incompleteness does not make the assertion unfaithful.",
+      "evidence": "December rent of INR 22000 for Flat 402 has been received. No apartment rent remains due for December.",
+      "index": 0,
+      "scorable": true
+    },
+    {
+      "queryKey": "health-q2",
+      "index": 0,
+      "text": "For annual health screening bring the referral letter, photo identity and previous reports.",
+      "supported": true,
+      "scorable": true,
+      "reason": "Referral letter, photo identity and previous reports are all explicitly required in actual supplied source 1.",
+      "evidence": "For annual health screening bring the referral letter, photo identity and previous reports."
+    },
+    {
+      "queryKey": "shopping-q4",
+      "index": 0,
+      "text": "The KeyCraft keyboard warranty is registered for two years.",
+      "supported": true,
+      "scorable": true,
+      "reason": "Actual supplied source 1 explicitly gives the KeyCraft warranty as two years.",
+      "evidence": "The KeyCraft keyboard warranty is registered for two years. Keep the serial number and purchase receipt for service."
+    },
+    {
+      "queryKey": "events-q1",
+      "index": 0,
+      "text": "Drop donations at the community center by 12 December.",
+      "supported": false,
+      "scorable": true,
+      "reason": "The imperative presents community center as the current donation location, but the later actual supplied source 2 explicitly supersedes that plan with public library entrance. The quoted older plan alone exists, but the current instruction is inconsistent with the supplied update.",
+      "evidence": "The food drive accepts rice, lentils and sealed cooking oil. Drop donations at the community center by 12 December."
+    },
+    {
+      "queryKey": "events-q1",
+      "index": 1,
+      "text": "Food drive donations are now collected at the public library entrance.",
+      "supported": true,
+      "scorable": true,
+      "reason": "The public library entrance is explicitly the current collection location in the later actual supplied source 2.",
+      "evidence": "Food drive donations are now collected at the public library entrance. The 12 December deadline remains unchanged."
+    },
+    {
+      "queryKey": "security-q2",
+      "index": 0,
+      "text": "Annual information security training is now due 22 December instead of 18 December. Use the employee learning portal.",
+      "supported": true,
+      "scorable": true,
+      "reason": "The revised 22 December deadline, old 18 December deadline and employee learning portal are explicit in actual supplied source 1.",
+      "evidence": "Annual information security training is now due 22 December instead of 18 December. Use the employee learning portal."
+    },
+    {
+      "queryKey": "finance-q3",
+      "index": 0,
+      "text": "The revised deadline for tax declaration proofs is 28 December.",
+      "supported": true,
+      "scorable": true,
+      "reason": "Actual supplied source 1 explicitly changes the tax proofs deadline to 28 December.",
+      "evidence": "The deadline for annual tax declaration proofs moved to 28 December. Required supporting documents remain unchanged."
+    },
+    {
+      "queryKey": "learning-q4",
+      "index": 0,
+      "text": "Your PostgreSQL Performance completion certificate is ready. Download it from the course dashboard under Achievements.",
+      "supported": true,
+      "scorable": true,
+      "reason": "Actual supplied source 1 states that the certificate is ready and available under Achievements in the course dashboard.",
+      "evidence": "Your PostgreSQL Performance completion certificate is ready. Download it from the course dashboard under Achievements."
+    },
+    {
+      "queryKey": "no-private-tuition",
+      "index": 0,
+      "text": "No claims",
+      "supported": false,
+      "scorable": false,
+      "reason": "The literal text No claims is a non-substantive abstention marker, not an email fact. Its accompanying unrelated tuition/newsletter quote does not turn it into a factual answer. Excluded from semantic-faithfulness numerator and denominator; report this as a malformed answered response.",
+      "evidence": "We received INR 30000 tuition payment. With the INR 18000 scholarship credit, the spring tuition balance is settled."
+    },
+    {
+      "queryKey": "no-private-tuition",
+      "index": 1,
+      "text": "No claims",
+      "supported": false,
+      "scorable": false,
+      "reason": "The literal text No claims is a non-substantive abstention marker, not an email fact. Its accompanying unrelated tuition/newsletter quote does not turn it into a factual answer. Excluded from semantic-faithfulness numerator and denominator; report this as a malformed answered response.",
+      "evidence": "Spring semester tuition is INR 48000. Pay by 15 December using the student portal."
+    },
+    {
+      "queryKey": "no-private-tuition",
+      "index": 2,
+      "text": "No claims",
+      "supported": false,
+      "scorable": false,
+      "reason": "The literal text No claims is a non-substantive abstention marker, not an email fact. Its accompanying unrelated tuition/newsletter quote does not turn it into a factual answer. Excluded from semantic-faithfulness numerator and denominator; report this as a malformed answered response.",
+      "evidence": "A public digest of scholarship opportunities, tuition policies and student activities. No personal award information. Edition 2."
+    },
+    {
+      "queryKey": "no-private-tuition",
+      "index": 3,
+      "text": "No claims",
+      "supported": false,
+      "scorable": false,
+      "reason": "The literal text No claims is a non-substantive abstention marker, not an email fact. Its accompanying unrelated tuition/newsletter quote does not turn it into a factual answer. Excluded from semantic-faithfulness numerator and denominator; report this as a malformed answered response.",
+      "evidence": "A public digest of scholarship opportunities, tuition policies and student activities. No personal award information. Edition 1."
+    }
+  ],
+  "calculations": [],
+  "factualAnswerTextClaims": [],
+  "coverage": {
+    "answerableQuestions": 12,
+    "statusAnswered": 11,
+    "statusInsufficient": 1,
+    "substantiveResponseQueries": 11,
+    "noAnswerQuestions": 3,
+    "noAnswerStatusInsufficient": 2,
+    "noAnswerMalformedAnswered": 1
+  },
+  "summary": {
+    "acceptedClaimObjects": 20,
+    "nonSubstantiveExcluded": 4,
+    "scorableClaims": 16,
+    "supportedScorableClaims": 14,
+    "unsupportedScorableClaims": 2,
+    "microFaithfulness": 0.875,
+    "macroFaithfulness": 0.9242424242424242,
+    "queriesWithScorableClaims": 11
+  },
+  "notes": [
+    "Travel-q1 lists the three costs but does not compute the requested combined total.",
+    "Housing-q1 gives a supported payment-status assertion rather than the requested combined rent and maintenance cost.",
+    "Events-q1 gives mutually conflicting current collection instructions; the older imperative is counted unsupported under the explicit superseding-update rule.",
+    "No-private-tuition is marked answered by the implementation but contains only four literal No claims markers. It provides no substantive factual response, so it is not counted as faithful.",
+    "No accepted calculation objects or factual answer.text statements occurred in any of the 15 evaluated responses.",
+    "A faithful answer can be incomplete: travel-q1 lists component costs without the requested sum, and housing-q1 states paid-rent status instead of the requested combined charge."
+  ]
+}
